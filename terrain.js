@@ -1284,5 +1284,5 @@ function createTerrain(){
  }
  new ResizeObserver(()=>{if(!manual&&!center&&active&&valid)fitScene();else request(true)}).observe(road)
  $('relief').disabled=true
- return {load,tile,setup,shade,move,glide,zoom,fit:fitScene,restore(){abandonFrame();visual=0;fix=center=null;$('relief').disabled=!valid;if(valid&&preference)switchView(true)},refresh:()=>request(),refine:()=>{abandonFrame();request(true)},clear(){abandonFrame();visual=0;fix=null;center=null;$('relief').disabled=!valid;request(true)},fail(){failed=true;valid=false;$('relief').disabled=true;switchView(false)}}
+ return {load,tile,setup,shade,move,glide,zoom,fit:fitScene,detail:()=>fine?fine.w+'x'+fine.h:null,restore(){abandonFrame();visual=0;fix=center=null;$('relief').disabled=!valid;if(valid&&preference)switchView(true)},refresh:()=>request(),refine:()=>{abandonFrame();request(true)},clear(){abandonFrame();visual=0;fix=null;center=null;$('relief').disabled=!valid;request(true)},fail(){failed=true;valid=false;$('relief').disabled=true;switchView(false)}}
 }
