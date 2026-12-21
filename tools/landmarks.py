@@ -58,6 +58,7 @@ def along(p, cum, q):
     return best
 
 out, report = {}, []
+BUILDINGS = []
 # One query for the whole of Catalonia (much faster than one per route), then filter locally.
 lat0 = min(p[0] for r in routes for p in r['p']) - .02; lat1 = max(p[0] for r in routes for p in r['p']) + .02
 lon0 = min(p[1] for r in routes for p in r['p']) - .03; lon1 = max(p[1] for r in routes for p in r['p']) + .03
@@ -85,26 +86,106 @@ def from_pbf():
         or ('name' in t and t.get('natural') in ('peak','waterfall','saddle')) or ('name' in t and t.get('mountain_pass') == 'yes') \
         or ('name' in t and t.get('natural') == 'water' and t.get('water') in ('lake','reservoir'))
     out = []
+    cells = set()
+    for r in routes:
+        for la, lo in r['p']:
+            ci, cj = int(la * 100), int(lo * 100)
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1): cells.add((ci + di, cj + dj))
     class H(osmium.SimpleHandler):
         def node(self, n):
             t = dict(n.tags)
             if t and keep(t) and lat0 <= n.location.lat <= lat1 and lon0 <= n.location.lon <= lon1:
                 out.append({'lat': n.location.lat, 'lon': n.location.lon, 'tags': t})
         def way(self, w):
-            t = dict(w.tags)
-            if not t or not keep(t): return
+            t = w.tags
+            mine = keep(t) if len(t) else False
+            if not mine and 'building' not in t: return
             try: pts = [(nd.lat, nd.lon) for nd in w.nodes]
             except Exception: return
-            if not pts: return
+            if len(pts) < 3: return
             la = sum(p[0] for p in pts) / len(pts); lo = sum(p[1] for p in pts) / len(pts)
-            if lat0 <= la <= lat1 and lon0 <= lo <= lon1: out.append({'center': {'lat': la, 'lon': lo}, 'tags': t})
+            if (int(la * 100), int(lo * 100)) not in cells: return
+            t = dict(t)
+            if 'building' in t: BUILDINGS.append({'lat': la, 'lon': lo, 'tags': t, 'geom': pts})
+            if mine: out.append({'center': {'lat': la, 'lon': lo}, 'tags': t, 'geom': pts})
     H().apply_file(path, locations=True, idx='flex_mem')
     return out
 try:
     ALL = from_pbf(); print('pbf', flush=True)
 except Exception as ex:
     print('pbf failed:', ex, flush=True); ALL = overpass(q).get('elements', [])
-print(len(ALL), 'elements', flush=True)
+print(len(ALL), 'elements', len(BUILDINGS), 'buildings', flush=True)
+grid = {}
+for b in BUILDINGS: grid.setdefault((int(b['lat'] * 500), int(b['lon'] * 500)), []).append(b)
+
+def local(pts, lat, lon):
+    kx = 111320 * math.cos(math.radians(lat)); ky = 110540
+    return [((q[1] - lon) * kx, (q[0] - lat) * ky) for q in pts]
+
+def inside(pt, poly):
+    x, y = pt; c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1): c = not c
+    return c
+
+def obb(poly):
+    """Minimum-area rectangle: (angle of the long side from east, counter-clockwise, degrees; length; width; centre)."""
+    best = None
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        a = math.atan2(y2 - y1, x2 - x1); c, s_ = math.cos(a), math.sin(a)
+        us = [x * c + y * s_ for x, y in poly]; vs = [-x * s_ + y * c for x, y in poly]
+        area = (max(us) - min(us)) * (max(vs) - min(vs))
+        if best is None or area < best[0]:
+            cu, cv = (max(us) + min(us)) / 2, (max(vs) + min(vs)) / 2
+            best = (area, a, max(us) - min(us), max(vs) - min(vs), (cu * c - cv * s_, cu * s_ + cv * c))
+    _, a, L, W, cen = best
+    if W > L: a += math.pi / 2; L, W = W, L
+    return math.degrees(a) % 180, L, W, cen
+
+def simplify(poly, n=24):
+    while len(poly) > n:
+        k = min(range(len(poly)), key=lambda i: abs((poly[i][0] - poly[i - 1][0]) * (poly[(i + 1) % len(poly)][1] - poly[i - 1][1]) - (poly[(i + 1) % len(poly)][0] - poly[i - 1][0]) * (poly[i][1] - poly[i - 1][1])))
+        poly = poly[:k] + poly[k + 1:]
+    return poly
+
+def footprint(c, el):
+    """Real shape of the building from OpenStreetMap: the landmark's own way, or the building that holds its node."""
+    geom = el.get('geom')
+    if not geom and c['t'] in BUILT + ('ruins',):
+        ci, cj = int(c['lat'] * 500), int(c['lon'] * 500); best = None
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                for b in grid.get((ci + di, cj + dj), []):
+                    poly = local(b['geom'], c['lat'], c['lon'])
+                    d = 0 if inside((0, 0), poly) else min(math.hypot(x, y) for x, y in poly)
+                    rel = b['tags'].get('building') in ('church', 'chapel', 'cathedral', 'religious', 'castle', 'monastery', 'hut', 'cabin', 'ruins')
+                    score = d - (15 if rel else 0)
+                    if d <= 25 and (best is None or score < best[0]): best = (score, b)
+        if best: el = {**el, 'tags': {**best[1]['tags'], **el['tags']}}; geom = best[1]['geom']
+    if not geom: return
+    if geom[0] == geom[-1]: geom = geom[:-1]
+    poly = local(geom, c['lat'], c['lon'])
+    if len(poly) < 3: return
+    ang, L, W, cen = obb(poly)
+    if L < 3 or L > 220: return
+    # Re-centre the landmark on its building.
+    kx = 111320 * math.cos(math.radians(c['lat'])); ky = 110540
+    c['lat'] = round(c['lat'] + cen[1] / ky, 7); c['lon'] = round(c['lon'] + cen[0] / kx, 7)
+    poly = [(x - cen[0], y - cen[1]) for x, y in poly]
+    c['o'] = [round(ang, 1), round(L, 1), round(W, 1)]
+    c['p'] = [[round(x, 1), round(y, 1)] for x, y in simplify(poly)]
+    t = el.get('tags', {})
+    try:
+        h = float(str(t.get('height', '')).replace('m', '').replace(',', '.').split()[0]) if t.get('height') else None
+    except Exception: h = None
+    if not h and t.get('building:levels'):
+        try: h = float(t['building:levels']) * 3.2
+        except Exception: pass
+    if h and 2 < h < 80: c['h'] = round(h, 1)
+    if t.get('ruins') == 'yes' or t.get('historic') == 'ruins' or t.get('building') == 'ruins': c['r'] = 1
 for r in routes:
     p = r['p']
     cum = [0]
@@ -132,7 +213,7 @@ for r in routes:
         try: ele = round(float(str(ele).split()[0].replace(',', '.'))) if ele else None
         except Exception: ele = None
         if d > REACH.get(typ, 250): score -= 8   # far building: only if the route has nothing better
-        cand.append({'n': name[:46], 't': typ, 'lat': round(lat, 6), 'lon': round(lon, 6), 'm': round(m), 'd': round(d), 's': side, 'e': ele, '_score': score, '_far': d > REACH.get(typ, 250)})
+        cand.append({'_el': el, 'n': name[:46], 't': typ, 'lat': round(lat, 6), 'lon': round(lon, 6), 'm': round(m), 'd': round(d), 's': side, 'e': ele, '_score': score, '_far': d > REACH.get(typ, 250)})
     cand.sort(key=lambda c: -c['_score'])
     pick, seen = [], set()
     for c in cand:
@@ -147,7 +228,10 @@ for r in routes:
     else:
         farb = [c for c in pick if c['_far']]
         pick = [c for c in pick if not c['_far']] + farb[:1]
-    for c in pick: c.pop('_score'); c.pop('_far')
+    for c in pick:
+        c.pop('_score'); c.pop('_far'); el = c.pop('_el')
+        try: footprint(c, el)
+        except Exception as ex: print('footprint', c['n'], ex, flush=True)
     pick.sort(key=lambda c: c['m'])
     out[r['name']] = pick
     report.append(f'- **{r["name"]}** ({r["genre"]}): ' + (', '.join(f'{c["n"]} [{c["t"]}] {c["d"]} m' for c in pick) or 'cap'))
