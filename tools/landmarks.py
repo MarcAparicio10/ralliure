@@ -14,7 +14,7 @@ def overpass(q):
     for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'):
         for _ in range(2):
             try:
-                r = S.post(url, data={'data': q}, timeout=200)
+                r = S.post(url, data={'data': q}, timeout=700)
                 if r.status_code == 200: return r.json()
             except Exception: pass
             time.sleep(8)
@@ -57,14 +57,11 @@ def along(p, cum, q):
     return best
 
 out, report = {}, []
-for r in routes:
-    p = r['p']
-    cum = [0]
-    for i in range(1, len(p)): cum.append(cum[-1] + dist(p[i - 1], p[i]))
-    s, n = min(x[0] for x in p) - .015, max(x[0] for x in p) + .015
-    w, e = min(x[1] for x in p) - .02, max(x[1] for x in p) + .02
-    bb = f'{s},{w},{n},{e}'
-    q = f'''[out:json][timeout:150];(
+# One query for the whole of Catalonia (much faster than one per route), then filter locally.
+lat0 = min(p[0] for r in routes for p in r['p']) - .02; lat1 = max(p[0] for r in routes for p in r['p']) + .02
+lon0 = min(p[1] for r in routes for p in r['p']) - .03; lon1 = max(p[1] for r in routes for p in r['p']) + .03
+bb = f'{lat0},{lon0},{lat1},{lon1}'
+q = f'''[out:json][timeout:600][maxsize:1073741824];(
 nwr["amenity"="place_of_worship"]["name"]({bb});
 nwr["historic"~"^(castle|fort|monastery|church|chapel|ruins|tower|archaeological_site|monument)$"]["name"]({bb});
 nwr["tourism"~"^(viewpoint|alpine_hut|wilderness_hut)$"]({bb});
@@ -73,10 +70,15 @@ nwr["natural"~"^(peak|waterfall|saddle)$"]["name"]({bb});
 nwr["mountain_pass"="yes"]["name"]({bb});
 nwr["natural"="water"]["water"~"^(lake|reservoir)$"]["name"]({bb});
 );out center tags;'''
-    try:
-        js = overpass(q)
-    except Exception as ex:
-        report.append(f'- {r["name"]}: ERROR {ex}'); continue
+ALL = overpass(q).get('elements', [])
+print(len(ALL), 'elements', flush=True)
+for r in routes:
+    p = r['p']
+    cum = [0]
+    for i in range(1, len(p)): cum.append(cum[-1] + dist(p[i - 1], p[i]))
+    s, n = min(x[0] for x in p) - .02, max(x[0] for x in p) + .02
+    w, e = min(x[1] for x in p) - .025, max(x[1] for x in p) + .025
+    js = {'elements': [el for el in ALL if s <= (el.get('lat') or el.get('center', {}).get('lat', 99)) <= n and w <= (el.get('lon') or el.get('center', {}).get('lon', 99)) <= e]}
     cand = []
     for el in js.get('elements', []):
         t = el.get('tags', {})
@@ -105,8 +107,7 @@ nwr["natural"="water"]["water"~"^(lake|reservoir)$"]["name"]({bb});
     for c in pick: c.pop('_score')
     pick.sort(key=lambda c: c['m'])
     out[r['name']] = pick
-    report.append(f'- **{r["name"]}** ({r["genre"]}): ' + (', '.join(f'{c["n"]} [{c["t"]}]' for c in pick) or 'cap'))
-    time.sleep(3)
+    report.append(f'- **{r["name"]}** ({r["genre"]}): ' + (', '.join(f'{c["n"]} [{c["t"]}] {c["d"]} m' for c in pick) or 'cap'))
 
 open('landmarks.js', 'w', encoding='utf-8').write('// Llocs singulars de cada tram (OpenStreetMap, ODbL). Generat per tools/landmarks.py.\nconst landmarks=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n')
 open('tools/out/landmarks.md', 'w', encoding='utf-8').write('# Llocs singulars\n\n' + '\n'.join(report) + '\n')
