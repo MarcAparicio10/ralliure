@@ -174,38 +174,48 @@ btn('share', shareIcon)
 $('share').title = 'Comparteix el tram'
 $('share').setAttribute('aria-label', 'Comparteix el tram')
 const option = (id, path, title, sub) => '<button id="' + id + '">' + icon(path) + '<span><b>' + title + '</b><small>' + sub + '</small></span></button>'
-function openShare() {
- if (!r || mode === 'gps') return
+function openShare(appOnly = false) {
+ if (mode === 'gps') return
+ if (!r) appOnly = true
  if (mode === 'play') pause()
- const slug = routeSlug(), link = slug ? location.href.split('#')[0] + '#' + slug : ''
+ const slug = appOnly ? '' : routeSlug(), base = LIVE_URL && embedded ? LIVE_URL : (location.origin + location.pathname).replace(/index\.html$/, '')
+ const link = appOnly ? base : slug ? base + '#' + slug : ''
  let html = ''
- if (!slug) html += '<p class="sub">Les rutes GPX no tenen enllaç propi. Descarrega el GPX i envia’l: l’altra persona el pot importar a RAL·LIURE.</p>'
+ if (appOnly) html += embedded && !LIVE_URL ? '' : '<p class="sub">Envia aquest enllaç perquè altres persones instal·lin RAL·LIURE al mòbil.</p><span class="shareLink" id="shareLink"></span>'
+ else if (!slug) html += '<p class="sub">Les rutes GPX no tenen enllaç propi. Descarrega el GPX i envia’l: l’altra persona el pot importar a RAL·LIURE.</p>'
  else if (embedded) html += '<p class="sub">L’adreça d’aquesta pàgina ja obre directament <b>' + escapeXML(r.name) + '</b> en aquest sentit i modalitat. Copia-la amb el botó de compartir de la pàgina.</p>'
  else html += '<p class="sub">Aquest enllaç obre <b>' + escapeXML(r.name) + '</b> en aquest sentit i modalitat.</p><span class="shareLink" id="shareLink"></span>'
  html += '<div class="shareBox">'
- if (slug && !embedded) html += option('sendLink', 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12m-4-8 4-4 4 4', navigator.share ? 'Envia l’enllaç' : 'Copia l’enllaç', 'WhatsApp, Telegram, correu…')
- html += option('getGPX', 'M4 15v5h16v-5M12 4v11m-5-5 5 5 5-5', 'Descarrega el GPX', 'Per a Garmin, OsmAnd, Wikiloc o per passar-lo a un amic')
+ if (link && (!embedded || appOnly)) html += option('sendLink', 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12m-4-8 4-4 4 4', navigator.share ? 'Envia l’enllaç' : 'Copia l’enllaç', 'WhatsApp, Telegram, correu…')
+ if (!appOnly) html += option('getGPX', 'M4 15v5h16v-5M12 4v11m-5-5 5 5 5-5', 'Descarrega el GPX', 'Per a Garmin, OsmAnd, Wikiloc o per passar-lo a un amic')
  if (canWorkOffline) html += option('saveOffline', 'M5 12a7 7 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', 'Desa per anar sense cobertura', 'Mapes locals, relleu i veus (uns 25 MB). Ideal per a pistes i enduro')
  if (installEvent) html += option('installApp', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
  else if (!embedded && !matchMedia('(display-mode: standalone)').matches) html += '<p class="note">Per instal·lar-la al mòbil: a Safari, Comparteix › «Afegeix a la pantalla d’inici»; a Chrome, menú ⋮ › «Instal·la l’aplicació».</p>'
  html += '<div class="offlineBar" id="offlineBar" hidden><i></i></div><small id="shareNote" role="status"></small></div>'
- modal('Comparteix el tram', html)
+ modal(appOnly ? 'Comparteix i instal·la' : 'Comparteix el tram', html)
  const note = t => { if ($('shareNote')) $('shareNote').textContent = t }
  if ($('shareLink')) $('shareLink').textContent = link
  if ($('sendLink')) $('sendLink').onclick = async () => {
   if (navigator.share) {
-   try { await navigator.share({title: 'RAL·LIURE · ' + r.name, text: r.name + ' · ' + labels[rideMode], url: link}); return } catch (e) { if (e?.name === 'AbortError') return }
+   try { await navigator.share(appOnly ? {title: 'RAL·LIURE', text: 'Copilot de revolts amb veu', url: link} : {title: 'RAL·LIURE · ' + r.name, text: r.name + ' · ' + labels[rideMode], url: link}); return } catch (e) { if (e?.name === 'AbortError') return }
   }
   try { await navigator.clipboard.writeText(link); note('Enllaç copiat') } catch { note('Selecciona l’enllaç i copia’l') }
  }
- $('getGPX').onclick = () => downloadGPX(note)
+ if ($('getGPX')) $('getGPX').onclick = () => downloadGPX(note)
  if ($('saveOffline')) $('saveOffline').onclick = () => saveOffline($('saveOffline'), note)
  if ($('installApp')) $('installApp').onclick = async () => {
   try { installEvent.prompt(); await installEvent.userChoice } catch {}
   installEvent = null; $('installApp').remove()
  }
 }
-$('share').onclick = openShare
+$('share').onclick = () => openShare()
+// Also on the start screen, where the header is covered.
+const shareApp = document.createElement('button')
+shareApp.id = 'shareApp'; shareApp.type = 'button'
+shareApp.innerHTML = icon(shareIcon) + '<span>Comparteix</span>'
+shareApp.setAttribute('aria-label', 'Comparteix i instal·la l’app')
+shareApp.onclick = () => openShare(true)
+$('import').before(shareApp)
 
 // ---------- GPS dins d'una vista incrustada ----------
 // Moltes vistes incrustades (com l'artifact de Claude) bloquegen la ubicació.

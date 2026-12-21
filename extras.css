@@ -16,3 +16,5 @@ body[data-mode=gps] #share{display:none}
 .course .forget{position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#000000b3;color:white;font-size:15px;border:1px solid #ffffff33;cursor:pointer}
 .course .forget:hover,.course .forget:focus-visible{background:#e0262f}
 .course:has(.forget) .county{margin-right:40px}
+#shareApp{margin-left:auto;background:#1a1f23;border:1px solid #ffffff29;color:#f0f3f5;font-size:13px;gap:8px;padding-inline:15px;height:40px}#shareApp svg{width:18px;color:#ffd137}.gBar #shareApp+#import{margin-left:0}
+@media(max-width:700px){#shareApp span{display:none}#shareApp{padding-inline:0;width:40px;justify-content:center}}
