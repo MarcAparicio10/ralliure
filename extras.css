@@ -61,3 +61,6 @@ body[data-mode=play] :is(.flag,#status,#layers,.tools button,#compass,#profile),
 body[data-mode=preview] #roadBoard{display:none}
 #credit,.leaflet-control-attribution{font-size:9.5px!important;opacity:.62;background:#10141780!important}
 @media(max-width:760px){.actions .hint{display:none}}
+@media(max-width:520px){.gBar:has(#leave:not([hidden])) #installApp2 span{display:none}.gBar:has(#leave:not([hidden])) #installApp2{width:40px;padding:0;justify-content:center}}
+.scenery:has(svg[viewBox="0 0 58 58"]){background:radial-gradient(120% 90% at 25% 15%,#2f363c 0,#1a1f23 55%,#121518 100%),repeating-radial-gradient(circle at 70% 60%,#ffffff08 0 1px,transparent 1px 14px)}
+.scenery svg[viewBox="0 0 58 58"]{inset:6% 0;height:88%}

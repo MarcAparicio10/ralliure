@@ -105,7 +105,7 @@ function routeCard(v){
   const pts=meta.path.split(' '),[x,y]=pts[0].split(','),[u,w]=pts.at(-1).split(',')
   view='<img alt="" loading="lazy" src="view'+i+'.webp"><svg viewBox="0 0 800 388" aria-hidden="true"><polyline points="'+meta.path+'" stroke="currentColor" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#0a1113" stroke-width="4"><circle cx="'+x+'" cy="'+y+'" r="11" fill="currentColor"/><circle cx="'+u+'" cy="'+w+'" r="11" fill="white"/></g></svg>'
  }
- b.innerHTML='<span class="scenery">'+view+'<span class="code">'+tag+'</span><span class="county">'+(v.area||'GPX local')+'</span></span><span class="courseText"><span class="courseName"><strong></strong>'+icon(symbols.arrow)+'</span><span class="trip"></span></span><span class="courseStats"><span>'+km(t.len)+' <small>km</small></span><span>'+t.count+' <small>revolts</small></span><span>'+(meta?meta.max+' <small>m màx.</small>':'GPX')+'</span></span>'
+ b.innerHTML='<span class="scenery">'+view+'<span class="code">'+tag+'</span><span class="county">'+(v.area||'GPX local')+'</span></span><span class="courseText"><span class="courseName"><strong></strong>'+icon(symbols.arrow)+'</span><span class="trip"></span></span><span class="courseStats"><span>'+km(t.len)+' <small>km</small></span><span>'+t.count+' <small>revolts</small></span><span>'+(meta?meta.max+' <small>m màx.</small>':v.ref==='GPX'?'GPX':(1000*t.count/Math.max(1,t.len)).toFixed(1).replace('.',',')+' <small>revolts/km</small>')+'</span></span>'
  b.querySelector('strong').textContent=v.name
  b.querySelector('.trip').textContent=v.start+'  →  '+v.end
  b.onclick=()=>enterRoute(v,browseMode)
@@ -129,9 +129,9 @@ function showCategory(key){
  $('total').textContent=' / '+list.length+' '+(key==='rally'?'ESPECIALS':'RUTES')
  const info={
   car:'',moto:'Repàs de la traçada de cada revolt amb un esquema del carril i consells de veu.',
-  rally:'Sectors històrics reconstruïts sobre les carreteres actuals. Les sortides i arribades són aproximades. Consulta la guia original a ⓘ.',
-  enduro:'Pistes de muntanya per a moto. Comprova els permisos, l’estat del ferm i els tancaments abans de sortir.',
-  four:'Pistes de la Val d’Aran. Consulta les restriccions d’accés i els tancaments per neu abans de sortir.'
+  rally:'Trams del RallyRACC i trams històrics del Ral·li Catalunya i del Rally Costa Brava, sobre les carreteres actuals. Les sortides i arribades són aproximades. Consulta la font a ⓘ.',
+  enduro:'Pistes de muntanya de tot Catalunya obertes a vehicles de motor segons OpenStreetMap. Comprova els permisos, l’estat del ferm i les normes dels parcs naturals abans de sortir.',
+  four:'Pistes de tot Catalunya obertes a vehicles de motor segons OpenStreetMap. Consulta les restriccions d’accés, els tancaments per neu i les normes dels parcs naturals abans de sortir.'
  }
  $('gNote').textContent=info[key];$('gNote').hidden=!info[key]
  $('routeList').replaceChildren(...list.map(routeCard))
@@ -167,9 +167,9 @@ function enterRoute(v,key){
  if(changed)select(v)
 }
 function routeNotice(){
- const link=r.url?'<a target="_blank" rel="noopener noreferrer" href="'+r.url+'">'+(rideMode==='rally'?'Guia original del RallyRACC':'Informació de la zona')+' ↗</a>':''
+ const link=r.url?'<a target="_blank" rel="noopener noreferrer" href="'+r.url+'">'+(rideMode==='rally'?(r.url.includes('rallyracc')?'Guia original del RallyRACC':'Font del tram històric'):'Informació de la zona')+' ↗</a>':''
  if(isTrail())return '<div class="intro"><b>'+labels[rideMode]+' · Accés sense confirmar</b><p>Circula només per pistes autoritzades per al teu vehicle. Comprova els permisos i les restriccions locals. L’SCT no confirma si la pista és oberta. La dificultat dels revolts no indica la del terreny.</p>'+link+'</div>'
- if(rideMode==='rally')return '<div class="intro"><b>'+(r.stage?r.area+' · '+r.stage:'Ral·li · GPX')+'</b><p>Recorregut orientatiu sobre vies actuals. La sortida i l’arribada poden diferir de les de l’especial històrica. A les vies obertes respecta els límits i el sentit de circulació.</p>'+link+'</div>'
+ if(rideMode==='rally')return '<div class="intro"><b>'+(r.stage?r.area+' · '+r.stage:r.ref==='GPX'?'Ral·li · GPX':r.area)+'</b><p>Recorregut orientatiu sobre vies actuals. La sortida i l’arribada poden diferir de les de l’especial històrica. A les vies obertes respecta els límits i el sentit de circulació.</p>'+link+'</div>'
  if(rideMode==='moto')return '<div class="intro"><b>Moto · Guia de traçada</b><p>Obre «Traçada en moto» abans de sortir per repassar els revolts. El copilot afegeix consells quan hi ha prou temps. El GPS no distingeix la teva posició dins del carril.</p></div>'
  return ''
 }

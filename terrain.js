@@ -584,7 +584,7 @@ function createTerrain(){
    for(let side of [-1,1]){
     let v=Math.imul((raw^Math.imul(i+side,2246822519))>>>0,1597334677)>>>0
     const f=(v&1023)/1024
-    const dist=(trail?6.6:8.81)+2.4*f
+    const dist=roadHalf()+(trail?.8:1.36)+2.4*f
     const q=[p[0]+nx*side*dist,p[1]+ny*side*dist,p[2]]
     const x=(q[0]-texture.ox)*2048/texture.extent,y=(q[1]-texture.oy)*2048/texture.extent
     const off=((x|0)+(y|0)*2048)*4
@@ -834,9 +834,18 @@ function createTerrain(){
   g.putImageData(im,0,0)
   return escarpment=c
  }
+ // Road width by class: main (N-, C-xx), regional (B-, GI-, T-, L-), local (BV-, GIV-…), tracks.
+ function roadHalf(){
+  if(isTrail())return rideMode==='enduro'?4.9:5.8
+  const ref=(r?.ref||'').toUpperCase()
+  if(/^(N|A|AP|C)-\d{1,3}$/.test(ref)&&!/^C-\d{3}/.test(ref))return 7.45
+  if(/^(B|GI|T|L)-\d{3}$/.test(ref))return 6.75
+  if(/^(BV|BP|GIV|GIP|TV|TP|LV|LP)-\d+/.test(ref)||ref==='')return 6.1
+  return 6.75
+ }
  function paintRoad(){
   const trail=isTrail(),start=Math.max(0,Math.floor((visual-235)/3)),stop=Math.min(spine.length,Math.ceil((visual+660)/3))
-  const half=trail?5.8:7.45
+  const half=roadHalf(),f=half/7.45
   const sections=[]
   let run=null
   for(let i=start;i<stop;i++){
@@ -938,8 +947,8 @@ function createTerrain(){
     band(s*1.75,s*2.46,'#ddae74a1')
     band(s*3.53,s*4.28,'#603d2175')
    }else{
-    band(s*1.12,s*5.89,'#a5a9a716')
-    for(const a of [1.71,4.71]){
+    band(s*1.12*f,s*5.89*f,'#a5a9a716')
+    for(const a of [1.71*f,4.71*f]){
      band((a-.38)*s,(a+1.28)*s,'#19242f21')
      band(a*s,(a+.97)*s,'#11192528')
     }
@@ -1019,7 +1028,7 @@ function createTerrain(){
    ink.strokeStyle=color;ink.lineWidth=width;ink.stroke()
   }
   if(!trail)for(const [p,q] of sorted)for(const side of [-1,1]){
-   const r=side*8.48,k=p.k,index=p.i
+   const r=side*(half+1.03),k=p.k,index=p.i
    const a=spine[index],b=spine[q.i]
    const rail=t=>t.bend*side<-.156||t.bank*side< -2.57
    const base=offset(p,r),next=offset(q,r)

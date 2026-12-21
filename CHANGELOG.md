@@ -3,6 +3,13 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.5.0
+- 38 tramos nous per tot Catalunya: 13 de cotxe, 6 de ral·li (trams històrics del Ral·li Catalunya 1996 i del Rally Costa Brava), 4 de moto, 5 d'enduro i 10 de 4×4.
+- Nou: Òrrius – El Corredor.
+- Traçats d'OpenStreetMap revisats: carretera esperada, sense salts ni punxes, i a les pistes cap tram amb accés de motor prohibit.
+- Amplada de la carretera segons el tipus de via (principal, comarcal, local, pista).
+- L'avís d'instal·lació torna a sortir a cada visita mentre l'app no estigui instal·lada.
+
 ## v0.4.0
 - Relleu 3D de 14 m al voltant de cada tram, i relleu 3D a qualsevol punt de Catalunya.
 - Pantalles de 60/90/120 Hz amb resolució adaptativa.

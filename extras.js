@@ -1,4 +1,4 @@
-const APP_VERSION = 'v0.4.0'
+const APP_VERSION = 'v0.5.0'
 // V28 · Enllaços directes a cada tram, comparteix, GPX desats i exportables,
 // app instal·lable i mode sense cobertura. Va després d'app.js i embolcalla
 // select, enterRoute i routeCard sense canviar-ne el comportament.
@@ -276,7 +276,11 @@ const shareGlyph = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="c
 async function openInstall() {
  if (mode === 'play') pause()
  // Android/Samsung: the system install dialog, straight away.
- if (!embedded && !installed() && !installEvent && isAndroid) await new Promise(r => setTimeout(r, 900))
+ if (!embedded && !installed() && !installEvent && isAndroid) {
+  // Chrome can take a few seconds to offer installation on the first visit.
+  status('Preparant la instal·lació…')
+  for (let i = 0; i < 30 && !installEvent; i++) await new Promise(r => setTimeout(r, 100))
+ }
  if (!embedded && !installed() && installEvent) {
   try {
    installEvent.prompt()
@@ -338,13 +342,13 @@ addEventListener('beforeinstallprompt', () => setTimeout(refreshInstall))
 addEventListener('appinstalled', () => { installEvent = null; refreshInstall(); status('RAL·LIURE instal·lada') })
 // Avís a baix, el primer cop, només al mòbil i fins que es tanqui.
 let bannerOff = false
-try { bannerOff = localStorage.getItem('ralliure-install-banner') === 'off' } catch {}
+try { bannerOff = sessionStorage.getItem('ralliure-install-banner') === 'off' } catch {}
 if (!installed() && !bannerOff && matchMedia('(pointer: coarse)').matches) {
  const bar = document.createElement('div')
  bar.id = 'installBanner'
  bar.innerHTML = '<img src="icona-192.png" alt="" width="40" height="40"><span><b>Instal·la RAL·LIURE</b><small>A la pantalla d’inici, com una app</small></span><button type="button" id="bannerGo" class="primary">Instal·la</button><button type="button" id="bannerX" aria-label="Tanca">✕</button>'
  $('garage').append(bar)
- const close = () => { bar.remove(); try { localStorage.setItem('ralliure-install-banner', 'off') } catch {} }
+ const close = () => { bar.remove(); try { sessionStorage.setItem('ralliure-install-banner', 'off') } catch {} }
  $('bannerGo').onclick = () => { bar.remove(); openInstall() }
  $('bannerX').onclick = close
 }
