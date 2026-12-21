@@ -1,4 +1,4 @@
-RAL·LIURE V28 · Cómo publicarla con GPS (5 minutos, gratis)
+RAL·LIURE v0.4.0 · Cómo publicarla con GPS (5 minutos, gratis)
 
 El GPS del móvil solo funciona si la app se abre desde su propia dirección web (https).
 Dentro de la página de Claude puedes ver los tramos, el 3D y la simulación con voz, pero no el GPS.
@@ -21,7 +21,7 @@ DESPUÉS
  - En el móvil: Safari > Compartir > «Añadir a pantalla de inicio» (o Chrome > Instalar).
  - Antes de ir a una pista sin cobertura: botón Compartir > «Desa per anar sense cobertura».
 
-NOVEDADES V28
+NOVEDADES v0.3.0
  - Enlace directo a cada tramo, modalidad y sentido (p. ej. #enduro-fontlletera-invers).
  - Botón Compartir: enviar enlace, descargar el GPX del tramo, guardar sin cobertura, instalar.
  - Los GPX importados se guardan en el navegador (antes se perdían al cerrar) y se pueden borrar con ✕.

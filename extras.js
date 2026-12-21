@@ -1,3 +1,4 @@
+const APP_VERSION = 'v0.4.0'
 // V28 · Enllaços directes a cada tram, comparteix, GPX desats i exportables,
 // app instal·lable i mode sense cobertura. Va després d'app.js i embolcalla
 // select, enterRoute i routeCard sense canviar-ne el comportament.
@@ -439,7 +440,7 @@ function demTiles() {
   showInfo(e)
   const p = document.createElement('p'); p.className = 'note'
   const fine = terrain.detail?.()
-  p.textContent = 'Pantalla: ' + perf.hz + ' Hz · dibuix a ' + perf.fps + ' fps · resolució ' + Math.round(perf.scale * 100) + '%' +
+  p.textContent = 'RAL·LIURE ' + APP_VERSION + ' · Pantalla: ' + perf.hz + ' Hz · dibuix a ' + perf.fps + ' fps · resolució ' + Math.round(perf.scale * 100) + '%' +
    (perf.saver ? ' · mode bateria baixa' : '') + ' · Relleu: ' + fine
   $('content').append(p)
  }
