@@ -1,7 +1,7 @@
 // RAL·LIURE service worker: the app works without coverage once it has been opened.
 // Core files are cached on install. Map tiles, relief and voices are cached as they
 // are used, or all at once with "Desa per anar sense cobertura" (files.json).
-const VERSION = 'ralliure-v29'
+const VERSION = 'ralliure-v30'
 const CORE = [
  './', 'index.html', 'manifest.webmanifest', 'favicon.png', 'icona-180.png', 'icona-192.png',
  'leaflet.css', 'cockpit.css', 'stage.css', 'garage.css', 'ralliure.css', 'drive.css', 'guidance.css', 'sport.css', 'extras.css',
@@ -14,7 +14,7 @@ const CORE = [
 
 self.addEventListener('install', event => {
  event.waitUntil(caches.open(VERSION).then(cache =>
-  Promise.all(CORE.map(file => cache.add(file).catch(() => null)))
+  Promise.all(CORE.map(file => cache.add(new Request(file, {cache: 'reload'})).catch(() => null)))
  ).then(() => self.skipWaiting()))
 })
 
@@ -32,20 +32,25 @@ self.addEventListener('fetch', event => {
  // Media elements ask for byte ranges; iOS needs real 206 answers, so leave them to the network.
  if (request.headers.has('range')) return
  if (request.mode === 'navigate') {
-  event.respondWith(fetch(request).then(response => {
+  event.respondWith(fetch(request.url, {cache: 'no-cache'}).then(response => {
    const copy = response.clone()
    caches.open(VERSION).then(cache => cache.put('index.html', copy))
    return response
   }).catch(() => caches.match('index.html')))
   return
  }
- event.respondWith(caches.match(request, {ignoreSearch: true}).then(hit => hit || fetch(request).then(response => {
-  if (response.ok && response.status === 200 && !request.headers.has('range')) {
+ // Code and page data: the network first, so updates arrive at once; the saved copy without coverage.
+ // Pictures, fonts, voices and map tiles do not change: the saved copy first.
+ const heavy = /\.(png|webp|jpg|ttf|mp3)$/.test(url.pathname) || url.pathname.includes('/carto/')
+ const save = response => {
+  if (response.ok && response.status === 200) {
    const copy = response.clone()
    caches.open(VERSION).then(cache => cache.put(url.origin + url.pathname, copy))
   }
   return response
- })))
+ }
+ if (heavy) event.respondWith(caches.match(request, {ignoreSearch: true}).then(hit => hit || fetch(request).then(save)))
+ else event.respondWith(fetch(request, {cache: 'no-cache'}).then(save).catch(() => caches.match(request, {ignoreSearch: true})))
 })
 
 // Precache every file of the app on request, reporting progress to the page.

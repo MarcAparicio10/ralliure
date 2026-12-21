@@ -147,7 +147,7 @@ let installEvent = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e })
 const canWorkOffline = !embedded && 'serviceWorker' in navigator && location.protocol !== 'file:'
 if (canWorkOffline) {
- addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}) })
+ addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}) })
 }
 function saveOffline(button, note) {
  const bar = $('offlineBar')
