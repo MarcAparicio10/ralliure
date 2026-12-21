@@ -3,6 +3,13 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.9.2
+- El terreny s'adapta a la carretera: ja no sembla que floti ni hi ha murs de roca solts als vessants.
+- La carretera no acaba tallada: continua i s'esvaeix més enllà de la sortida i de la meta, marcades amb una línia de quadres.
+- Les esglésies i els castells no trepitgen la carretera, seuen sobre terreny pla i tapen el que tenen darrere.
+- La càmera puja sola si hi ha un vessant entremig.
+- Horitzó sense franges i revolts tancats sense línies creuades.
+
 ## v0.9.1
 - Les carreteres es tapen bé entre elles: a les paelles, el tram de davant sempre queda per sobre del de darrere (abans la línia i l'asfalt de darrere es transparentaven).
 - Pistes d'enduro i 4×4 més estretes i corbes més suaus: la pista ja no es doblega sobre ella mateixa als revolts tancats.

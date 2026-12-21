@@ -78,6 +78,8 @@ function landscape(canvas,H,light,onLoss,field){
    vec3 stone=mix(vec3(.40,.385,.35),vec3(.63,.6,.54),fine.r)*(.5+.62*sun);
    soil=mix(soil,stone,rock*.82);
    float snow=smoothstep(snowline-60.,snowline+160.,info.x+(drift.r-.5)*280.)*(1.-smoothstep(.8,1.3,slope))*(1.-water);
+   // Far snow sinks into the haze instead of glaring over the sky.
+   snow*=1.-.75*horizon*smoothstep(900.,3200.,info.z);
    soil=mix(soil,vec3(.86,.9,.96)*(.6+.46*sun),snow);
    vec3 col=mix(soil,sea,water);
    float distance=max(0.,info.z);

@@ -291,7 +291,7 @@ function createTerrain(){
    ground.replaceWith(fresh);ground=fresh;fresh.id='ground';fresh.setAttribute('aria-hidden','true')
    gpu=null;$('scene').dataset.engine='raster';request(true)
   }
-  try{gpu=landscape(ground,H,light,lost,{on:()=>!!fine,height,light:lightAt})}catch{lost()}
+  try{gpu=landscape(ground,H,light,lost,{on:()=>!!fine||works.size>0,height:graded,light:lightAt})}catch{lost()}
   modelFor=null
   $('scene').dataset.engine=gpu?'mesh':'raster'
  }
@@ -322,7 +322,7 @@ function createTerrain(){
   const n=Math.min(20,Math.ceil(D/45)),stop=1-Math.min(38,D*.2)/D,free=2.5+D*.004
   let over=0
   for(let i=1;i<=n;i++){
-   const f=.1+(stop-.1)*i/n,t=height(eye[0]+dx*f,eye[1]+dy*f)-(eye[2]+(e-eye[2])*f)
+   const f=.1+(stop-.1)*i/n,t=graded(eye[0]+dx*f,eye[1]+dy*f)-(eye[2]+(e-eye[2])*f)
    if(t>over)over=t
   }
   return over<=free?1:Math.max(0,1-(over-free)/4)
@@ -361,15 +361,28 @@ function createTerrain(){
    const curve=sat((corner-.185)*1.15)
    const lift=wide?.051:.105
    tilt=locked?still.matches?.532:Math.max(.224,Math.min(.64,refTilt()+lift*curve-.62*grade)):fixedTilt
+   const focal=short?1.153:wide?1.105:1.04
+   scale=Math.min(11.25,Math.max(3,Math.min(w,h)/(wide?63:44)))*zoomDrive
+   origin=matched(center,visual)
+   // Never look through the hillside: where the ground rises behind the vehicle, the camera
+   // climbs just enough to see over it.
+   const D=h*focal/scale
+   const clear=t=>{
+    const back=D*Math.sqrt(1-t*t),up=D*t
+    for(let i=2;i<=11;i++){const f=i/10;if(graded(origin[0]+S*back*f/unit,origin[1]+C*back*f/unit)+3*f>origin[2]+up*f)return false}
+    return true
+   }
+   if(!clear(tilt)){
+    let a=tilt,b=.9
+    for(let i=0;i<7;i++){const m=(a+b)/2;if(clear(m))b=m;else a=m}
+    tilt=b
+   }
    cos=Math.sqrt(1-tilt*tilt);vertical=cos
    if(!sky)sky=makeSky()
-   origin=matched(center,visual)
    cy=h*(short?.733:wide?.675:.722)
-   const focal=short?1.153:wide?1.105:1.04
    horizon=cy/h-focal*tilt/cos
    sky.style.height=Math.max(9,100*horizon+7)+'%'
    sky.style.transform='translateX('+Math.round(Math.sin(angle)*11)+'%)'
-   scale=Math.min(11.25,Math.max(3,Math.min(w,h)/(wide?63:44)))*zoomDrive
    inv=scale/(h*focal)
    const ve=1/(inv*(cos+tilt*tilt/cos))
    eye=[origin[0]+S*ve/unit,origin[1]+C*ve/unit,origin[2]+ve*tilt/vertical]
@@ -392,7 +405,7 @@ function createTerrain(){
  }
  function terrain(){
   const view={w,h,cx,cy,origin,C,S,scale,tilt,vertical,inv,cos,pixel}
-  if(gpu){gpu.draw(view,texture);return}
+  if(gpu){syncModels(routeSights());gpu.draw(view,texture);return}
   const moving=driving&&(mode==='play'||mode==='gps')
   const ratio=Math.min(pixel,Math.sqrt((moving?152000:coarse?130000:780000)/(w*h)))
   const W=Math.round(w*ratio),B=Math.round(h*ratio)
@@ -547,7 +560,7 @@ function createTerrain(){
   g.fillStyle=sun;g.fillRect(0,0,1152,272)
   // Distant haze behind the actual terrain. Draw only once in the sky atlas.
   const veil=g.createLinearGradient(0,127,0,272)
-  veil.addColorStop(0,'#ffecdb00');veil.addColorStop(.79,'#ffefd299');veil.addColorStop(1,'#b3c9df')
+  veil.addColorStop(0,'#ffecdb00');veil.addColorStop(.79,'#ffefd299');veil.addColorStop(1,'#efe2c9')
   g.fillStyle=veil;g.fillRect(0,107,1152,165)
   for(const [x,y,radius,fill] of [[307,165,102,'#ffffe077'],[307,165,21,'#fffadaec']]){
    const bloom=g.createRadialGradient(x,y,0,x,y,radius)
@@ -698,7 +711,7 @@ function createTerrain(){
    const size=shrub?3+r()*4:type===2?8+r()*6:10+r()*8
    // Clear of the asphalt and its verge, crown included, and standing at the level of the road.
    if(gap<roadHalf()+3.5+size*.48)continue
-   if(gap<60)e=level+(e-level)*sat((gap-roadHalf()-4)/45)
+   if(gap<60)e=graded(x,y)
    list.push([x,y,e,size,type*4+(r()*4|0),r()])
   }
   if(forestCells.size>1550)forestCells.delete(forestCells.keys().next().value)
@@ -752,7 +765,7 @@ function createTerrain(){
    let hit=0
    for(let c=from;c<=to;c++){
     const t=taken.get(c);if(t&&top<t[1]&&y>t[0])hit=Math.max(hit,t[2])
-    for(const q of cols.get(c)||[])if(q[1]>dep+7&&q[2]>top&&q[2]<y+2){if(q[3])return -1;hit=Math.max(hit,q[4]+1)}
+    for(const q of cols.get(c)||[])if(q[2]>top&&q[2]<y+2&&(q[3]||q[1]>dep+7)){if(q[3])return -1;hit=Math.max(hit,q[4]+1)}
    }
    if(hit)for(let c=from;c<=to;c++){const t=taken.get(c);if(t){t[0]=Math.min(t[0],top);t[1]=Math.max(t[1],y);t[2]=Math.max(t[2],hit)}else taken.set(c,[top,y,hit])}
    return hit
@@ -835,6 +848,54 @@ function createTerrain(){
  // smoothed; GPS, pace notes and timing keep the original centreline.
  const sat=x=>Math.max(0,Math.min(1,x))
  let spine=[]
+ // The ground is shaped to the road, as real earthworks are: level with it at the edge, a short
+ // cutting on the high side and a longer embankment on the low one. Quarter-cell nodes (14 m),
+ // the same ones as the mesh, so that the road always rests on what is drawn.
+ const works=new Map(),TAIL=45
+ let tails=[[],[]]
+ function shapeGround(){
+  works.clear()
+  const n=spine.length
+  tails=n<30?[[],[]]:[0,1].map(k=>{
+   const q=spine[k?n-1:0],b=spine[k?n-5:4],way=k?1:-1,grade=Math.max(-.12,Math.min(.12,(q.p[2]-b.p[2])/12))
+   return Array.from({length:TAIL/3},(_,i)=>{
+    const c=3*(i+1),x=q.p[0]+q.ny*unit*way*c/unit,y=q.p[1]-q.nx*unit*way*c/unit
+    return [[x,y,q.p[2]+grade*c],c]
+   })
+  })
+  // Past the ends the ground goes back to its own shape as the road fades.
+  for(const {p,k:hold=1} of [...spine.map(q=>({p:q.p})),...tails.flat().map(t=>({p:t[0],k:1-sat((t[1]-9)/(TAIL-9))}))]){
+   const X=Math.round(p[0]*4),Y=Math.round(p[1]*4)
+   for(let j=Y-4;j<=Y+4;j++)for(let i=X-4;i<=X+4;i++){
+    const d=Math.hypot(i/4-p[0],j/4-p[1])*unit,k=i*8192+j,c=works.get(k)
+    if(d<50&&(!c||d<c[0]))works.set(k,[d,p[2],hold])
+   }
+  }
+ }
+ let pads=[]
+ function node(i,j){
+  let e=height(i/4,j/4)
+  const c=works.get(i*8192+j)
+  if(c){
+   const up=e-c[1],t=sat((c[0]-roadHalf()-4)/(up>0?16:34))
+   const shaped=c[1]+up*t*t*(3-2*t),h=c[2]*c[2]*(3-2*c[2])
+   e+=(shaped-e)*h
+  }
+  // Level ground under each building, up to the edge of the road.
+  for(const q of pads){
+   const d=Math.hypot(i/4-q[0],j/4-q[1])*unit
+   if(d<q[2]*1.6+18){
+    const t=sat((d-q[2]-8)/(q[2]*.6+10)),k=(1-t*t*(3-2*t))*(c?sat((c[0]-roadHalf()-5)/9):1)
+    e+=(q[3]-e)*k
+   }
+  }
+  return e
+ }
+ function graded(x,y){
+  const X=x*4,Y=y*4,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j
+  if(!u&&!v)return node(i,j)
+  return ((1-u)*node(i,j)+u*node(i+1,j))*(1-v)+v*((1-u)*node(i,j+1)+u*node(i+1,j+1))
+ }
  function buildRoad(){
   spine=[];forestCells.clear();routeCells.clear();dropCells.clear();roadGrid.clear()
   if(!ride.length)return
@@ -883,6 +944,7 @@ function createTerrain(){
   // Keep the first metres of a drop free of trees, so that the drop can be seen.
   if(routeDrops().length)for(const t of spine)for(const side of [-1,1])if(dropAt(t.m,side))
    for(const d of [9,15,21,27])dropCells.add(keyFor(Math.floor((t.p[0]+t.nx*d*side)*6),Math.floor((t.p[1]+t.ny*d*side)*6)))
+  shapeGround();sightsFor=modelFor=null;routeSights();gpu?.reset()
   for(let i=0;i<spine.length;i++){
    const b=spine[Math.max(0,i-6)],f=spine[Math.min(spine.length-1,i+6)]
    const bend=(b.nx*f.ny-b.ny*f.nx)*unit*unit
@@ -894,14 +956,19 @@ function createTerrain(){
    // Positive bend turns to the right in local tile coordinates.
    q.camber=-bend*.024
    const out=(roadHalf()+6.5)
-   q.rise=[-1,1].map(s=>height(q.p[0]+q.nx*out*s,q.p[1]+q.ny*out*s)-q.p[2])
+   q.rise=[-1,1].map(s=>graded(q.p[0]+q.nx*out*s,q.p[1]+q.ny*out*s)-q.p[2])
   }
   const rises=spine.map(q=>q.rise)
   spine.forEach((q,i)=>{
-   // Inside a bend the edge can go no farther than its centre, or the road would fold over itself.
-   const u=spine[Math.max(0,i-2)],v=spine[Math.min(spine.length-1,i+2)]
-   const turn=(u.nx*v.ny-u.ny*v.nx)*unit*unit,R=.9*(Math.max(3,v.m-u.m))/Math.max(1e-4,Math.abs(Math.atan2(turn,(u.nx*v.nx+u.ny*v.ny)*unit*unit)))
-   q.room=turn>0?[-99,R]:[-R,99]
+   // Inside a bend each edge stops where it would come nearer to another stretch of the road
+   // than to its own: the two sides then meet along the bisector, and never cross.
+   let hi=99,lo=99
+   for(let j=Math.max(0,i-15);j<=Math.min(spine.length-1,i+15);j++){
+    if(j===i)continue
+    const dx=(spine[j].p[0]-q.p[0])*unit,dy=(spine[j].p[1]-q.p[1])*unit,s=(dx*q.nx+dy*q.ny)*unit,d=dx*dx+dy*dy
+    if(s>.05)hi=Math.min(hi,d/(2*s));else if(s<-.05)lo=Math.min(lo,-d/(2*s))
+   }
+   q.room=[-Math.max(.8,lo),Math.max(.8,hi)]
    q.rise=[0,1].map(s=>{let t=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(spine.length-1,i+3);j++){t+=rises[j][s];n++}return t/n})
   })
 
@@ -979,7 +1046,7 @@ function createTerrain(){
   const half=roadHalf(),sections=roadNow=[]
   const start=Math.max(0,Math.floor((visual-1500)/3)),stop=Math.min(spine.length,Math.ceil((visual+2100)/3))
   let run=null
-  function add(i,p,nx,ny,m){
+  function add(i,p,nx,ny,m,cap){
    const {bend,camber,room}=spine[i],[x,y,d]=project(p)
    const reach=half*1.7*scale/Math.max(.2,d),depth=-(S*(p[0]-origin[0])+C*(p[1]-origin[1]))*unit
    if(d<.2||d>6.9||x< -220-reach||x>w+220+reach||y>h+235+reach||y< -40||depth>18&&!inSight(spine[i],i)){run=null;return}
@@ -990,8 +1057,17 @@ function createTerrain(){
    const du=(C*nx-S*ny)*unit,dv=(S*nx+C*ny)*unit
    const dd=-inv*(dv*cos+camber*tilt)
    const dx=du*k-(x-cx)*dd/d,dy=(dv*tilt-vertical*camber)*k-(y-cy)*dd/d
-   run.push({x,y,d,m,bend,k,i,dx,dy,dr:dd/d,depth,lo:room[0],hi:room[1]})
+   run.push({x,y,d,m,bend,k,i,dx,dy,dr:dd/d,depth,cap,w:p,lo:cap===undefined?room[0]:-99,hi:cap===undefined?room[1]:99})
   }
+  // The road does not end with a cut: it goes on past the start and the finish, and fades out.
+  function tail(k){
+   if(!tails[k]?.length)return
+   let i=k?spine.length-2:1
+   while(i>1&&i<spine.length-1&&(i%3===0||i%4===0||i%7===0))i+=k?-1:1
+   const q=spine[k?spine.length-1:0]
+   for(const [p,c] of k?tails[k]:[...tails[k]].reverse())add(i,p,q.nx,q.ny,q.m+(k?c:-c),c)
+  }
+  if(!start)tail(0)
   for(let i=start;i<stop;i++){
    const q=spine[i],n=spine[i+1]
    add(i,q.p,q.nx,q.ny,q.m)
@@ -1003,6 +1079,7 @@ function createTerrain(){
     add(i,q.p.map((v,k)=>v+(n.p[k]-v)*t),q.nx*c-q.ny*e,q.nx*e+q.ny*c,q.m+(n.m-q.m)*t)
    }
   }
+  if(stop===spine.length)tail(1)
   // No floating scraps: a far stretch shows only if a fair length of it is in sight.
   roadNow=legs(sections.filter(l=>l.length>9||l[0].depth<140||l.at(-1).depth<140))
  }
@@ -1064,7 +1141,7 @@ function createTerrain(){
  function roadColumns(wide){
   const cols=new Map()
   for(const [leg,line] of roadNow.entries())for(const {x,y,k,depth,m} of line){
-   if(depth<25)continue
+   if(depth<-12)continue
    const r=Math.min(400,roadHalf()*k)
    for(let c=Math.floor((x-r*.6)/wide);c<=Math.floor((x+r*.6)/wide);c++){let l=cols.get(c);if(!l)cols.set(c,l=[]);l.push([y,depth,y+roadHalf()*k*tilt,m>visual-40&&m<visual+420,leg])}
   }
@@ -1082,7 +1159,15 @@ function createTerrain(){
   // Edge coordinates shared by asphalt, shoulders, lane markings and verges.
   function band(left,right,color){
    const shape=new Path2D()
+   // Painted lines stop where a tight bend leaves no room for them.
+   const thin=Math.abs(right-left)<1.2,inner=Math.min(left,right),outer=Math.max(left,right),pieces=[]
    for(const line of sections){
+    if(!thin){pieces.push(line);continue}
+    let piece=[]
+    for(const p of line)if(inner>=p.lo&&outer<=p.hi)piece.push(p);else{if(piece.length>1)pieces.push(piece);piece=[]}
+    if(piece.length>1)pieces.push(piece)
+   }
+   for(const line of pieces){
     if(line.length<2)continue
     for(let i=0;i<line.length;i++){
      const {x,y,dx,dy,dr,lo,hi}=line[i],e=Math.max(lo,Math.min(hi,left)),r=e/Math.max(.15,1+dr*e)
@@ -1096,6 +1181,8 @@ function createTerrain(){
     shape.closePath()
    }
    ink.fillStyle=color;ink.fill(shape)
+   // The surface also covers the seam where both sides of a tight bend meet.
+   if(left===-half&&right===half){ink.strokeStyle=color;ink.lineWidth=2;ink.stroke(shape)}
   }
   const fade=(a,b)=>{
    const g=ink.createLinearGradient(0,h*.25,0,h*.89)
@@ -1118,7 +1205,7 @@ function createTerrain(){
   const sunward=C*.71-S*.7
   for(const [p,q] of sorted)for(const side of [-1,1]){
    const a=spine[p.i].bank*side,b=spine[q.i].bank*side
-   if(Math.max(a,b)<.94)continue
+   if(Math.max(a,b)<.94||p.cap>12||q.cap>12)continue
    const x=(half+1.79)*side
    const raw=t=>.79+Math.min(4.4,Math.max(0,t-.94)*.902)
    const room=t=>sat(((side>0?t.hi:-t.lo)-half-3)/6)
@@ -1201,7 +1288,8 @@ function createTerrain(){
   }
   // Gold navigation thread over the lane markings. Leave the asphalt behind the car visible.
   const strokes=[]
-  for(const line of sections){
+  for(const whole of sections){
+   const line=whole.filter(p=>p.cap===undefined||p.m<0)
    // Cut the first visible strip at the exact position between samples so
    // the line always starts under the marker, even in a heavily zoomed turn.
    let j=0
@@ -1243,8 +1331,9 @@ function createTerrain(){
    ink.strokeStyle=color;ink.lineWidth=width;ink.stroke()
   }
   if(!trail)for(const [p,q] of sorted)for(const side of [-1,1]){
+   if(p.cap!==undefined||q.cap!==undefined)continue
    const r=side*(half+1.03),k=p.k,index=p.i
-   if((side>0?Math.min(p.hi,q.hi):-Math.max(p.lo,q.lo))<half+2.2)continue
+   if(spine.slice(Math.max(0,p.i-4),p.i+6).some(t=>(side>0?t.room[1]:-t.room[0])<half+2.2))continue
    // Nor around the tip of a junction so sharp that the road turns on itself.
    if((side>0?-Math.max(p.lo,q.lo):Math.min(p.hi,q.hi))<4.2)continue
    const a=spine[index],b=spine[q.i]
@@ -1310,6 +1399,30 @@ function createTerrain(){
     lines(offset(p,e,.55),offset(p,e,1.0),lvl>1?'#ff3030':'#ff7a30',Math.max(1,k*.24))
    }
   }
+  for(const line of sections)for(let j=0;j+1<line.length;j++){
+   // Chequered line across the start and the finish.
+   const p=line[j],q=line[j+1],from=p.cap!==undefined&&q.cap===undefined,to=p.cap===undefined&&q.cap!==undefined
+   if(!from&&!to||p.k<1)continue
+   const mix=(u,v,t)=>[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t],n=10,e=half-(trail?0:1.1),at=from?.52:0
+   for(let r=0;r<2;r++)for(let c=0;c<n;c++){
+    const u=e*(2*c/n-1),v=e*(2*(c+1)/n-1),t=at+r*.24
+    facet(mix(offset(p,u),offset(q,u),t),mix(offset(p,v),offset(q,v),t),mix(offset(p,v),offset(q,v),t+.245),mix(offset(p,u),offset(q,u),t+.245),(r+c)%2?'#15181dd9':'#f7f4ead9')
+   }
+  }
+  for(const line of sections){
+   const rest=line.filter(p=>p.cap!==undefined)
+   if(rest.length<2)continue
+   if(rest[0].cap>rest.at(-1).cap)rest.reverse()
+   const u=rest[0],v=rest.at(-1),g=ink.createLinearGradient(u.x,u.y,v.x,v.y),X=v.x-u.x,Y=v.y-u.y,L=X*X+Y*Y||1
+   for(const p of rest)g.addColorStop(sat(((p.x-u.x)*X+(p.y-u.y)*Y)/L),'rgba(0,0,0,'+sat(p.cap/(TAIL-4)*1.05)+')')
+   const wide=half+9
+   ink.save();ink.globalCompositeOperation='destination-out';ink.fillStyle=g;ink.beginPath()
+   for(const p of rest)ink.lineTo(...offset(p,-wide))
+   for(const p of [...rest].reverse())ink.lineTo(...offset(p,wide))
+   ink.closePath();ink.fill()
+   const m=offset(v,-wide),n=offset(v,wide);ink.strokeStyle='#000';ink.lineWidth=Math.max(5,v.k*2.5);ink.beginPath();ink.moveTo(m[0],m[1]);ink.lineTo(n[0],n[1]);ink.stroke()
+   ink.restore()
+  }
   for(const line of sections)for(const {x,y,dx,dy,k,m,i} of line){
    if(i%14||m<visual+15||m>a.len-9||k<1.6||Math.abs(m-(a.c[index]?.m??a.len))<8)continue
    const b=spine[i+1];if(!b)continue
@@ -1323,7 +1436,7 @@ function createTerrain(){
 
  // ---- Llocs singulars i barrancs de cada tram (landmarks.js, ravines.js) ----
  // Maquetes i etiquetes dels llocs amagades fins que estiguin ben acabades.
- const SHOW_SIGHTS=true
+ const SHOW_SIGHTS=true,BUILT=new Set(['church','chapel','sanctuary','castle','hut','ruins'])
  let dropsFor=null,drops=[],sightsFor=null,sightList=[],chipText='',chipSeen=-1,labelFont='',sightJobs=[],sightTags=[]
  function routeDrops(){
   if(dropsFor===a)return drops
@@ -1345,9 +1458,30 @@ function createTerrain(){
  function routeSights(){
   if(sightsFor===a)return sightList
   sightsFor=a
+  pads=[]
   if(!SHOW_SIGHTS){sightList=[];clearings=[];return sightList}
   const list=r&&r.ref!=='GPX'&&(typeof landmarks!=='undefined'&&landmarks[r.name])||[]
-  sightList=list.map(q=>{const [x,y]=xy([q.lat,q.lon]);return {...q,x,y}})
+  sightList=list.map(q=>{
+   let [x,y]=xy([q.lat,q.lon])
+   // The drawn road is a little wider than the real one: step the building back from its edge.
+   if(BUILT.has(q.t)){
+    let best=9,at
+    const ends=tails.flatMap((l,k)=>l.map(([p])=>({p,nx:spine[k?spine.length-1:0].nx,ny:spine[k?spine.length-1:0].ny})))
+    for(const t of [...spine,...ends]){const d=(t.p[0]-x)**2+(t.p[1]-y)**2;if(d<best){best=d;at=t}}
+    if(at){
+     const d=Math.sqrt(best)*unit,side=(x-at.p[0])*at.nx+(y-at.p[1])*at.ny<0?-1:1,[nx,ny]=[at.nx*unit*side,at.ny*unit*side]
+     const g=(q.o?q.o[0]:0)*Math.PI/180,L=q.o?q.o[1]:22,W=q.o?q.o[2]:10
+     const reach=Math.abs(Math.cos(g)*nx-Math.sin(g)*ny)*L/2+Math.abs(Math.sin(g)*nx+Math.cos(g)*ny)*W/2
+     const need=roadHalf()+4+reach-d
+     if(need>0){x+=nx*need/unit;y+=ny*need/unit}
+    }
+   }
+   return {...q,x,y}
+  })
+  pads=sightList.filter(q=>BUILT.has(q.t)).map(q=>{
+   const R=q.o?Math.hypot(q.o[1],q.o[2])/2:12,k=R*.6/unit
+   return [q.x,q.y,R,[[0,0],[k,0],[-k,0],[0,k],[0,-k]].reduce((t,[u,v])=>t+graded(q.x+u,q.y+v)/5,0)]
+  })
   clearings=sightList.filter(q=>!['peak','pass','viewpoint','lake','waterfall'].includes(q.t)).map(q=>[q.x,q.y,q.t==='castle'||q.t==='sanctuary'?34:22])
   forestCells.clear()
   return sightList
@@ -1386,20 +1520,18 @@ function createTerrain(){
   if(!gpu?.models)return
   if(modelFor===a&&modelFine===!!fine)return
   modelFor=a;modelFine=!!fine
-  try{const data=list.length?sightModels(list,{xy,height,unit}):null;gpu.models(data)}catch(e){console.warn(e);gpu.models(null)}
-  request()
+  try{const data=list.length?sightModels(list,{xy,height:graded,unit}):null;gpu.models(data)}catch(e){console.warn(e);gpu.models(null)}
  }
  function sights(){
   sightJobs=[];sightTags=[];sightBoxes=[]
   const list=routeSights()
-  syncModels(list)
   if(!list.length||!driving||!gpu)return
   const car=roadPose(visual).p,shown=[]
   // The camera's own position, so a label shows only when its model is in sight.
   for(const q of list){
    const dx=(q.x-car[0])*unit,dy=(q.y-car[1])*unit,dist=Math.hypot(dx,dy)
    if(dist>(q.t==='peak'||q.t==='lake'?4200:2600))continue
-   const e=height(q.x,q.y),[u,v,d]=project([q.x,q.y,e])
+   const e=graded(q.x,q.y),[u,v,d]=project([q.x,q.y,e])
    if(d<.3||u<-200||u>w+200||v< -120||v>h+120)continue
    // Hidden behind a ridge between the car and the landmark?
    const built=['church','chapel','sanctuary','castle','hut','ruins'].includes(q.t)
@@ -1407,7 +1539,7 @@ function createTerrain(){
    let hidden=!inv
    for(let i=2;i<30&&!hidden;i++){
     const f=i/30,x=eye[0]+(q.x-eye[0])*f,y=eye[1]+(q.y-eye[1])*f
-    if(height(x,y)>eye[2]+(aim-eye[2])*f+1.5)hidden=true
+    if(graded(x,y)>eye[2]+(aim-eye[2])*f+1.5)hidden=true
    }
    if(hidden)continue
       const R=q.o?q.o[1]/2+3:built?14:3,top=q.top??(built?12:3)
@@ -1418,7 +1550,7 @@ function createTerrain(){
      const [px,py,pd]=project([q.x+ox/unit,q.y+oy/unit,z]);if(pd<.2)continue
      x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)
     }
-    if(x1>x0)sightBoxes.push({x0,x1,y0,y1,depth:-(S*(q.x-origin[0])+C*(q.y-origin[1]))*unit,clear:dist<600?110:20})
+    if(x1>x0)sightBoxes.push({x0,x1,y0,y1,depth:-(S*(q.x-origin[0])+C*(q.y-origin[1]))*unit,clear:dist<600?110:20,q,dist})
    }
    if(dist>(built?900:2200))continue
    const [lx,ly]=project([q.x,q.y,e+top+5])
@@ -1427,11 +1559,45 @@ function createTerrain(){
   shown.sort((p,q)=>p.dist-q.dist)
   sightTags=shown.slice(0,small()?1:2)
  }
+ // A road behind a building must not be painted over it: cut the building's outline out.
+ function buildingsInFront(leg){
+  for(const b of sightBoxes){
+   if(b.dist>900||!b.q.mesh)continue
+   const g=(b.q.o?b.q.o[0]:0)*Math.PI/180,cg=Math.cos(g),sg=Math.sin(g),L=(b.q.o?b.q.o[1]:22)/2+1,W=(b.q.o?b.q.o[2]:12)/2+1
+   // Building axes, seen from above: along (east-based angle) and across.
+   const local=(x,y)=>{const e=(x-b.q.x)*unit,n=-(y-b.q.y)*unit;return [e*cg+n*sg,n*cg-e*sg]}
+   const [ex,ey]=local(eye[0],eye[1]),veil=new Path2D()
+   let n=0
+   for(const p of leg){
+    if(p.x<b.x0-60||p.x>b.x1+60||p.y<b.y0-40||p.y>b.y1+40)continue
+    const [px,py]=local(p.w[0],p.w[1])
+    // Does the line of sight cross the footprint before it reaches the road?
+    let from=0,to=.995
+    for(const [u,v,r] of [[ex,px-ex,L],[ey,py-ey,W]]){
+     if(Math.abs(v)<1e-6){if(Math.abs(u)>r)to=-1;continue}
+     const i=(-r-u)/v,j=(r-u)/v;from=Math.max(from,Math.min(i,j));to=Math.min(to,Math.max(i,j))
+    }
+    if(from>=to)continue
+    const rad=Math.max(10,(roadHalf()+6)*p.k)
+    veil.moveTo(p.x+rad,p.y);veil.arc(p.x,p.y,rad,0,6.29);n++
+   }
+   if(!n)continue
+   const m=b.q.mesh,shape=new Path2D()
+   for(let i=0;i<m.length;i+=9){
+    const u=project([m[i],m[i+1],m[i+2]]),v=project([m[i+3],m[i+4],m[i+5]]),t=project([m[i+6],m[i+7],m[i+8]])
+    if(u[2]<.2||v[2]<.2||t[2]<.2)continue
+    const turn=(v[0]-u[0])*(t[1]-u[1])-(v[1]-u[1])*(t[0]-u[0]),[c,d]=turn<0?[t,v]:[v,t]
+    shape.moveTo(u[0],u[1]);shape.lineTo(c[0],c[1]);shape.lineTo(d[0],d[1]);shape.closePath()
+   }
+   ink.save();ink.clip(veil);ink.globalAlpha=1;ink.fillStyle='#000';ink.globalCompositeOperation='destination-out';ink.fill(shape,'nonzero');ink.restore()
+  }
+ }
  function sightLabels(){
-  const placed=[]
+  const placed=[],[vx,vy]=screen(roadAt(visual))
   for(const s of sightTags){
    if(placed.some(p=>Math.abs(p[0]-s.x)<150&&Math.abs(p[1]-s.y)<26))continue
    if(s.y<(small()?118:84)+(chipText?52:0)||s.x<20||s.x>w-80)continue
+   if(!BUILT.has(s.q.t)&&s.dist<90||Math.abs(s.x-vx)<130&&Math.abs(s.y-vy)<75)continue
    placed.push([s.x,s.y]);tag(ink,s.x,s.y,s.q,Math.min(1,s.fade*1.15),s.dist<900)
   }
  }
@@ -1505,7 +1671,7 @@ function createTerrain(){
    return
   }
   // Render samples are independent of timing and GPS matching.
-  roadSections();sights();scenery();if(!perf.saver)houses();if(!perf.saver)verges();roadNow.forEach((leg,i)=>{paintRoad(leg);treesInFront(i)});sightLabels();hazardChip()
+  roadSections();sights();scenery();if(!perf.saver)houses();if(!perf.saver)verges();roadNow.forEach((leg,i)=>{paintRoad(leg);buildingsInFront(leg);treesInFront(i)});sightLabels();hazardChip()
   const y=Math.max(0,horizon-.116)
   const mist=ink.createLinearGradient(0,h*y,0,h*(y+.302))
   mist.addColorStop(0,'#fff2dc00');mist.addColorStop(.32,'#ffecce36');mist.addColorStop(.61,'#bfdded15');mist.addColorStop(1,'#cfecff00')

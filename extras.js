@@ -1,4 +1,4 @@
-const APP_VERSION = 'v0.9.1'
+const APP_VERSION = 'v0.9.2'
 // V28 · Enllaços directes a cada tram, comparteix, GPX desats i exportables,
 // app instal·lable i mode sense cobertura. Va després d'app.js i embolcalla
 // select, enterRoute i routeCard sense canviar-ne el comportament.

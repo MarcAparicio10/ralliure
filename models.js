@@ -113,10 +113,10 @@ const sightModels = (() => {
   const rise = Wn * .27
   const ra = Wn * .42, s0 = -L / 2, sEnd = L / 2 - ra * .95
   // Nave
-  m.box(s0, sEnd, -hw, hw, -3, wall, stone)
+  m.box(s0, sEnd, -hw, hw, -6, wall, stone)
   m.gable(s0, sEnd, -hw, hw, wall, rise, roof, stone)
   // Apse to the east with half-cone roof
-  m.drum(sEnd, 0, ra, -3, wall * .82, stone, -Math.PI / 2, Math.PI / 2, 10)
+  m.drum(sEnd, 0, ra, -6, wall * .82, stone, -Math.PI / 2, Math.PI / 2, 10)
   m.cone(sEnd, 0, ra + .25, wall * .82, ra * .42, roof, -Math.PI / 2, Math.PI / 2, 10)
   // West front: door and ocular window; side window slits
   m.box(s0 - .14, s0 + .02, -.85, .85, 0, chapel ? 2.3 : 2.9, dark)
@@ -133,9 +133,9 @@ const sightModels = (() => {
   }
   // Bell tower at the west end, on the south side
   const ts = clamp(Wn * .62, 3.6, 8), th = clamp(Math.max(wall * 2.1, wall + rise + 7) * (big ? 1.15 : 1), 12, 38)
-  const ss = s0 + ts / 2 - .2, tt = -hw + ts * .32
+  const ss = s0 + ts / 2 - .6, tt = -hw + ts * .32
   const a0 = ss - ts / 2, a1 = ss + ts / 2, b0 = tt - ts / 2, b1 = tt + ts / 2, belfry = th - 3.6, p = ts * .2
-  m.box(a0, a1, b0, b1, -3, belfry, stone)
+  m.box(a0, a1, b0, b1, -6, belfry, stone)
   for (const [x0, y0] of [[a0, b0], [a1 - p, b0], [a0, b1 - p], [a1 - p, b1 - p]]) m.box(x0, x0 + p, y0, y0 + p, belfry, th, stone)
   m.box(a0 + p * .6, a1 - p * .6, b0 + p * .6, b1 - p * .6, belfry, th, dark)
   // Twin openings: a slim column in the middle of each face, and a sill band.
@@ -148,7 +148,7 @@ const sightModels = (() => {
   // Monastery wing of a sanctuary
   if (big) {
    const w2 = clamp(W - Wn - 1, 7, 13), t0 = hw + .4
-   m.box(s0 + 2, sEnd - 2, t0, t0 + w2, -3, wall * .8, tint(stone, 1.03))
+   m.box(s0 + 2, sEnd - 2, t0, t0 + w2, -6, wall * .8, tint(stone, 1.03))
    m.gable(s0 + 2, sEnd - 2, t0, t0 + w2, wall * .8, w2 * .26, roof, tint(stone, 1.03))
    for (let s = s0 + 4; s < sEnd - 3; s += 3.4) m.box(s - .35, s + .35, t0 + w2 - .02, t0 + w2 + .1, wall * .45, wall * .45 + 1.2, dark)
   }
@@ -166,7 +166,7 @@ const sightModels = (() => {
   if (L < 16) {
    // A single keep: the footprint raised as a tower.
    const H = ruin ? rnd(0, 6, 10) : clamp(L * 1.3, 12, 22)
-   for (let i = 0; i < poly.length; i++) m.wallRun(poly[i], poly[(i + 1) % poly.length], 1.6, -3, ruin ? H * rnd(i, .55, 1) : H, stone, !ruin)
+   for (let i = 0; i < poly.length; i++) m.wallRun(poly[i], poly[(i + 1) % poly.length], 1.6, -6, ruin ? H * rnd(i, .55, 1) : H, stone, !ruin)
    const c = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0])
    if (!ruin) m.box(c[0] - L * .3, c[0] + L * .3, c[1] - L * .3, c[1] + L * .3, H - 2, H - .3, tint(stone, .7))
    return
@@ -180,9 +180,9 @@ const sightModels = (() => {
     for (let j = 0; j < n; j++) {
      if (hash(q.n + i + '-' + j) < .25) continue
      const a = j / n, b = (j + .92) / n
-     m.wallRun([p[0] + (r[0] - p[0]) * a, p[1] + (r[1] - p[1]) * a], [p[0] + (r[0] - p[0]) * b, p[1] + (r[1] - p[1]) * b], 1.3, -3, rnd(i * 7 + j, 1.8, H), stone, false)
+     m.wallRun([p[0] + (r[0] - p[0]) * a, p[1] + (r[1] - p[1]) * a], [p[0] + (r[0] - p[0]) * b, p[1] + (r[1] - p[1]) * b], 1.3, -6, rnd(i * 7 + j, 1.8, H), stone, false)
     }
-   } else m.wallRun(p, r, 1.5, -3, H, stone, true)
+   } else m.wallRun(p, r, 1.5, -6, H, stone, true)
   }
   const turns = poly.map((p, i) => {
    const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length]
@@ -191,18 +191,18 @@ const sightModels = (() => {
   }).sort((x, y) => y[0] - x[0]).slice(0, 5)
   for (const [turn, i] of turns) if (turn > .5) {
    const [s, t] = poly[i], h = ruin ? rnd(i + 30, 4, 9) : 12
-   m.drum(s, t, 2.7, -3, h, stone, 0, Math.PI * 2, 12)
+   m.drum(s, t, 2.7, -6, h, stone, 0, Math.PI * 2, 12)
    if (!ruin) { m.drum(s, t, 3.05, h - .1, h + .9, stone, 0, Math.PI * 2, 12); m.cone(s, t, 3.2, h + .9, .01, tint(stone, .8), 0, Math.PI * 2, 12) }
   }
   const c = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]), ks = clamp(L * .2, 6, 11), kh = ruin ? 10 : 20
-  m.box(c[0] - ks / 2, c[0] + ks / 2, c[1] - ks / 2, c[1] + ks / 2, -3, kh, stone)
+  m.box(c[0] - ks / 2, c[0] + ks / 2, c[1] - ks / 2, c[1] + ks / 2, -6, kh, stone)
   if (!ruin) for (const [p, r] of [[[c[0] - ks / 2, c[1] - ks / 2], [c[0] + ks / 2, c[1] - ks / 2]], [[c[0] + ks / 2, c[1] - ks / 2], [c[0] + ks / 2, c[1] + ks / 2]], [[c[0] + ks / 2, c[1] + ks / 2], [c[0] - ks / 2, c[1] + ks / 2]], [[c[0] - ks / 2, c[1] + ks / 2], [c[0] - ks / 2, c[1] - ks / 2]]]) m.wallRun(p, r, .7, kh, kh + .01, stone, true)
  }
 
  function hut(m, q, k) {
   const L = clamp(q.o ? q.o[1] : 9, 5, 16), W = clamp(q.o ? q.o[2] : 6.5, 4, 10)
   const stone = M(tint([.64, .62, .58], .95 + .1 * k), 1), roof = k > .5 ? M([.58, .2, .15], 0) : M([.34, .37, .39], 0)
-  m.box(-L / 2, L / 2, -W / 2, W / 2, -3, 2.7, stone)
+  m.box(-L / 2, L / 2, -W / 2, W / 2, -6, 2.7, stone)
   m.gable(-L / 2, L / 2, -W / 2, W / 2, 2.7, W * .32, roof, stone, .45)
   m.box(-L / 2 - .1, -L / 2 + .02, -.5, .5, 0, 2, wood)
   for (const s of [-L / 4, L / 4]) m.box(s - .4, s + .4, -W / 2 - .1, -W / 2 + .02, 1.1, 1.9, dark)
@@ -243,7 +243,7 @@ const sightModels = (() => {
   for (const q of list) {
    const kind = q.t
    if (!['church', 'chapel', 'sanctuary', 'castle', 'hut', 'ruins', 'peak', 'viewpoint'].includes(kind)) continue
-   const [X, Y] = xy([q.lat, q.lon]), k = hash(q.n)
+   const [X, Y] = q.x === undefined ? xy([q.lat, q.lon]) : [q.x, q.y], k = hash(q.n)
    // Footprint corners on the ground: sit on the mean height, walls go below the lowest point.
    const R = q.o ? Math.max(3, q.o[1] / 2) : 8
    const hs = [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R]].map(([e, n]) => height(X + e / unit, Y - n / unit))
@@ -263,6 +263,9 @@ const sightModels = (() => {
    let top = 0
    for (let i = before + 2; i < out.length; i += 10) top = Math.max(top, out[i] - G)
    q.top = top
+   // Vertices alone, to cut the model's outline out of whatever stands behind it.
+   q.mesh = new Float32Array((out.length - before) / 10 * 3)
+   for (let i = before, j = 0; i < out.length; i += 10) { q.mesh[j++] = out[i]; q.mesh[j++] = out[i + 1]; q.mesh[j++] = Math.max(G - 3, out[i + 2]) }
   }
   return new Float32Array(out)
  }
