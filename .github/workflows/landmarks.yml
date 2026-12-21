@@ -1,0 +1,27 @@
+name: Llocs dels tramos
+on:
+  push:
+    paths: ['tools/landmarks.py', '.github/workflows/landmarks.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: llocs
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests
+      - run: node tools/export_routes.js
+      - run: python tools/landmarks.py
+      - name: Desa els llocs
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add landmarks.js tools/out/landmarks.md
+          git commit -m "Llocs singulars dels tramos" || echo "res de nou"
+          git pull --rebase
+          git push
