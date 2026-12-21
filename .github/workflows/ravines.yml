@@ -1,0 +1,29 @@
+name: Barrancs dels tramos
+on:
+  push:
+    paths: ['tools/ravines.py', '.github/workflows/ravines.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: barrancs
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests numpy pyproj rasterio pillow
+      - uses: actions/cache@v4
+        with: {path: /tmp/dem, key: dem-${{ github.run_id }}, restore-keys: dem-}
+      - run: node tools/export_routes.js
+      - run: python tools/ravines.py
+      - name: Desa els barrancs
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ravines.js tools/out/ravines.md
+          git commit -m "Barrancs dels tramos" || echo "res de nou"
+          git pull --rebase
+          git push

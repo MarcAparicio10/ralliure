@@ -48,6 +48,7 @@ function applyHash() {
 }
 const baseSelect = select
 select = function (route, reverse = false) {
+ perf.fresh()
  baseSelect(route, reverse)
  syncHash()
 }

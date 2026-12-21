@@ -22,37 +22,21 @@ const perf = (() => {
    const raw = 1000 / median
    hz = raw > 105 ? 120 : raw > 80 ? 90 : raw > 50 ? 60 : raw > 40 ? 45 : 30
    measured = true
-   // iPhone en mode d'energia baixa limita la pantalla a 30 Hz: activem també el nostre.
-   if (hz <= 30 && stored() === null && !saver) setSaver(true, 'auto')
    emit()
   }
   requestAnimationFrame(tick)
  }
 
- const stored = () => { try { return localStorage.getItem('ralliure-saver') } catch { return null } }
+ const stored = () => { try { return sessionStorage.getItem('ralliure-saver') } catch { return null } }
  function setSaver(on, why = 'manual') {
   saver = !!on; saverWhy = on ? why : ''
-  if (why === 'manual') try { localStorage.setItem('ralliure-saver', on ? 'on' : 'off') } catch {}
+  if (why === 'manual') try { sessionStorage.setItem('ralliure-saver', on ? 'on' : 'off') } catch {}
   if (on) scale = Math.min(scale, .7)
   costs = []; gaps = []
   emit()
  }
- // Preferència desada; si no n'hi ha, automàtic segons la bateria (Android/Chrome).
- const pref = stored()
- if (pref === 'on') setSaver(true, 'manual')
- if (pref === null && navigator.getBattery) {
-  navigator.getBattery().then(b => {
-   const check = () => {
-    if (stored() !== null) return
-    const low = !b.charging && b.level <= .2
-    if (low && !saver) setSaver(true, 'auto')
-    else if (!low && saver && saverWhy === 'auto') setSaver(false, 'auto')
-   }
-   check()
-   b.addEventListener('levelchange', check); b.addEventListener('chargingchange', check)
-  }).catch(() => {})
- }
-
+ // Gràfics màxims en obrir l'app; el mode bateria només si l'usuari el tria (dura la sessió).
+ if (stored() === 'on') setSaver(true, 'manual')
  const fps = () => saver ? 30 : target || Math.min(hz, 120)
 
  return {
@@ -85,7 +69,6 @@ const perf = (() => {
    costs = []; gaps = []
    if (avg > budget || missed > .25) {
     if (scale > .56) scale = Math.max(.55, scale * .88)
-    else if (!saver && fps() > 60) { target = 60; retryAt = now + 20000 }
     slowSince = now
    } else if (avg < budget * .45 && missed < .06) {
     if (scale < 1) scale = Math.min(1, scale * 1.06)
@@ -93,7 +76,9 @@ const perf = (() => {
    }
   },
   // Quan el moviment s'atura (pausa, final), reinicia el comptador de temps.
-  rest() { lastTs = 0; gaps = [] }
+  rest() { lastTs = 0; gaps = [] },
+  // Cada tram comença amb la resolució màxima.
+  fresh() { scale = 1; target = 0; costs = []; gaps = []; lastTs = 0 }
  }
 })()
 addEventListener('load', () => setTimeout(perf.measure, 600))
