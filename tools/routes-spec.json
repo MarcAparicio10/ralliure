@@ -1,0 +1,754 @@
+[
+ {
+  "name": "Tossa – Sant Feliu",
+  "ref": "GI-682",
+  "start": "Tossa de Mar",
+  "end": "Sant Feliu de Guíxols",
+  "genre": "car",
+  "area": "Costa Brava",
+  "roads": [
+   "GI-682"
+  ],
+  "via": [
+   "Tossa de Mar",
+   "Sant Feliu de Guíxols"
+  ],
+  "expect": [
+   "GI-682"
+  ]
+ },
+ {
+  "name": "Roses – Cadaqués",
+  "ref": "GI-614",
+  "start": "Roses",
+  "end": "Cadaqués",
+  "genre": "car",
+  "area": "Alt Empordà",
+  "roads": [
+   "GI-614"
+  ],
+  "via": [
+   "Roses, Alt Empordà",
+   "Cadaqués"
+  ],
+  "expect": [
+   "GI-614"
+  ]
+ },
+ {
+  "name": "Collada de Toses",
+  "ref": "N-260",
+  "start": "Ribes de Freser",
+  "end": "Collada de Toses",
+  "genre": "car",
+  "area": "Ripollès",
+  "roads": [
+   "N-260"
+  ],
+  "via": [
+   "Ribes de Freser",
+   "Collada de Toses"
+  ],
+  "expect": [
+   "N-260"
+  ]
+ },
+ {
+  "name": "Port del Cantó",
+  "ref": "N-260",
+  "start": "Sort",
+  "end": "Adrall",
+  "genre": "car",
+  "area": "Pallars Sobirà · Alt Urgell",
+  "roads": [
+   "N-260"
+  ],
+  "via": [
+   "Sort, Pallars Sobirà",
+   "Adrall"
+  ],
+  "expect": [
+   "N-260"
+  ]
+ },
+ {
+  "name": "Coll de Bóixols",
+  "ref": "L-511",
+  "start": "Coll de Nargó",
+  "end": "Isona",
+  "genre": "car",
+  "area": "Alt Urgell · Pallars Jussà",
+  "roads": [
+   "L-511"
+  ],
+  "via": [
+   "Coll de Nargó",
+   "Isona"
+  ],
+  "expect": [
+   "L-511"
+  ]
+ },
+ {
+  "name": "Vall de Boí",
+  "ref": "L-500",
+  "start": "El Pont de Suert",
+  "end": "Boí",
+  "genre": "car",
+  "area": "Alta Ribagorça",
+  "roads": [
+   "L-500",
+   "N-230"
+  ],
+  "via": [
+   "El Pont de Suert",
+   "Boí, Vall de Boí"
+  ],
+  "expect": [
+   "L-500",
+   "N-230"
+  ]
+ },
+ {
+  "name": "Montserrat",
+  "ref": "BP-1121",
+  "start": "Monistrol de Montserrat",
+  "end": "Monestir de Montserrat",
+  "genre": "car",
+  "area": "Bages",
+  "roads": [
+   "BP-1121"
+  ],
+  "via": [
+   "Monistrol de Montserrat",
+   "Monestir de Montserrat"
+  ],
+  "expect": [
+   "BP-1121"
+  ]
+ },
+ {
+  "name": "Coll de Lilla",
+  "ref": "N-240",
+  "start": "Valls",
+  "end": "Montblanc",
+  "genre": "car",
+  "area": "Alt Camp · Conca de Barberà",
+  "roads": [
+   "N-240"
+  ],
+  "via": [
+   "Valls",
+   "Montblanc"
+  ],
+  "expect": [
+   "N-240"
+  ]
+ },
+ {
+  "name": "Rasos de Peguera",
+  "ref": "BV-4243",
+  "start": "Berga",
+  "end": "Rasos de Peguera",
+  "genre": "car",
+  "area": "Berguedà",
+  "roads": [
+   "BV-4243"
+  ],
+  "via": [
+   "Berga",
+   "Rasos de Peguera"
+  ],
+  "expect": [
+   "BV-4243"
+  ]
+ },
+ {
+  "name": "Santa Pau",
+  "ref": "GI-524",
+  "start": "Olot",
+  "end": "Santa Pau",
+  "genre": "car",
+  "area": "Garrotxa",
+  "roads": [
+   "GI-524"
+  ],
+  "via": [
+   "Olot",
+   "Santa Pau"
+  ],
+  "expect": [
+   "GI-524"
+  ]
+ },
+ {
+  "name": "Coll d'Ares",
+  "ref": "C-38",
+  "start": "Camprodon",
+  "end": "Coll d'Ares",
+  "genre": "car",
+  "area": "Ripollès",
+  "roads": [
+   "C-38"
+  ],
+  "via": [
+   "Camprodon",
+   "Coll d'Ares"
+  ],
+  "expect": [
+   "C-38"
+  ]
+ },
+ {
+  "name": "Port del Comte",
+  "ref": "LV-4241",
+  "start": "Solsona",
+  "end": "Port del Comte",
+  "genre": "car",
+  "area": "Solsonès",
+  "roads": [
+   "LV-4241"
+  ],
+  "via": [
+   "Solsona",
+   "Port del Comte"
+  ],
+  "expect": [
+   "LV-4241"
+  ]
+ },
+ {
+  "name": "Mont Caro",
+  "ref": "",
+  "start": "Roquetes",
+  "end": "Mont Caro",
+  "genre": "car",
+  "area": "Baix Ebre · Els Ports",
+  "roads": [],
+  "via": [
+   "Roquetes",
+   "Mont Caro"
+  ],
+  "expect": []
+ },
+ {
+  "name": "Alpens – Les Llosses",
+  "ref": "",
+  "start": "Alpens",
+  "end": "Les Llosses",
+  "genre": "rally",
+  "area": "Ral·li Catalunya · 1996",
+  "roads": [],
+  "via": [
+   "Alpens",
+   "Les Llosses"
+  ],
+  "expect": [],
+  "stage": "SS2 / 15",
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+ },
+ {
+  "name": "Coll de Santigosa",
+  "ref": "",
+  "start": "Vallfogona de Ripollès",
+  "end": "Sant Salvador de Bianya",
+  "genre": "rally",
+  "area": "Ral·li Catalunya · 1996",
+  "roads": [],
+  "via": [
+   "Vallfogona de Ripollès",
+   "Coll de Santigosa",
+   "Sant Salvador de Bianya"
+  ],
+  "expect": [],
+  "stage": "SS3 / 16",
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+ },
+ {
+  "name": "Coll de Bracons",
+  "ref": "",
+  "start": "Sant Pere de Torelló",
+  "end": "Joanetes",
+  "genre": "rally",
+  "area": "Ral·li Catalunya · 1996",
+  "roads": [],
+  "via": [
+   "Sant Pere de Torelló",
+   "Coll de Bracons",
+   "Joanetes"
+  ],
+  "expect": [],
+  "stage": "SS4 / 17",
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+ },
+ {
+  "name": "Els Àngels",
+  "ref": "",
+  "start": "Girona",
+  "end": "Madremanya",
+  "genre": "rally",
+  "area": "Rally Costa Brava · històric",
+  "roads": [],
+  "via": [
+   "Girona",
+   "Santuari dels Àngels",
+   "Madremanya"
+  ],
+  "expect": [],
+  "url": "https://www.fia.com/node/38638"
+ },
+ {
+  "name": "Santa Pellaia",
+  "ref": "",
+  "start": "Cassà de la Selva",
+  "end": "Santa Pellaia",
+  "genre": "rally",
+  "area": "Rally Costa Brava · històric",
+  "roads": [],
+  "via": [
+   "Cassà de la Selva",
+   "Santa Pellaia"
+  ],
+  "expect": [],
+  "url": "https://www.fia.com/node/38638"
+ },
+ {
+  "name": "Osor",
+  "ref": "",
+  "start": "Anglès",
+  "end": "Sant Hilari Sacalm",
+  "genre": "rally",
+  "area": "Rally Costa Brava · històric",
+  "roads": [],
+  "via": [
+   "Anglès",
+   "Osor",
+   "Sant Hilari Sacalm"
+  ],
+  "expect": [],
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+ },
+ {
+  "name": "Collsaplana",
+  "ref": "",
+  "start": "Sant Hilari Sacalm",
+  "end": "Arbúcies",
+  "genre": "rally",
+  "area": "Rally Costa Brava · històric",
+  "roads": [],
+  "via": [
+   "Sant Hilari Sacalm",
+   "Collsaplana",
+   "Arbúcies"
+  ],
+  "expect": [],
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+ },
+ {
+  "name": "Cladells",
+  "ref": "",
+  "start": "Santa Coloma de Farners",
+  "end": "Cladells",
+  "genre": "rally",
+  "area": "Rally Costa Brava · històric",
+  "roads": [],
+  "via": [
+   "Santa Coloma de Farners",
+   "Cladells"
+  ],
+  "expect": [],
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+ },
+ {
+  "name": "La Rabassada",
+  "ref": "BP-1417",
+  "start": "Sant Cugat",
+  "end": "Barcelona",
+  "genre": "moto",
+  "area": "Collserola",
+  "roads": [
+   "BP-1417"
+  ],
+  "via": [
+   "Sant Cugat del Vallès",
+   "Gran Casino de l'Arrabassada",
+   "Plaça d'Alfonso Comín, Barcelona"
+  ],
+  "expect": [
+   "BP-1417"
+  ]
+ },
+ {
+  "name": "Coll d'Estenalles",
+  "ref": "BV-1221",
+  "start": "Matadepera",
+  "end": "Mura",
+  "genre": "moto",
+  "area": "Sant Llorenç del Munt",
+  "roads": [
+   "BV-1221"
+  ],
+  "via": [
+   "Matadepera",
+   "Coll d'Estenalles",
+   "Mura"
+  ],
+  "expect": [
+   "BV-1221"
+  ]
+ },
+ {
+  "name": "L'Ordal",
+  "ref": "N-340",
+  "start": "Vallirana",
+  "end": "Ordal",
+  "genre": "moto",
+  "area": "Alt Penedès",
+  "roads": [
+   "N-340"
+  ],
+  "via": [
+   "Vallirana",
+   "Ordal, Subirats"
+  ],
+  "expect": [
+   "N-340"
+  ]
+ },
+ {
+  "name": "Port de la Bonaigua",
+  "ref": "C-28",
+  "start": "Esterri d'Àneu",
+  "end": "Port de la Bonaigua",
+  "genre": "moto",
+  "area": "Pallars Sobirà",
+  "roads": [
+   "C-28"
+  ],
+  "via": [
+   "Esterri d'Àneu",
+   "Port de la Bonaigua"
+  ],
+  "expect": [
+   "C-28"
+  ]
+ },
+ {
+  "name": "Coll de la Creueta",
+  "ref": "",
+  "start": "Castellar de n'Hug",
+  "end": "Coll de la Creueta",
+  "genre": "moto",
+  "area": "Berguedà · Ripollès",
+  "roads": [],
+  "via": [
+   "Castellar de n'Hug",
+   "Coll de la Creueta"
+  ],
+  "expect": []
+ },
+ {
+  "name": "Coll de Pal",
+  "ref": "BV-4024",
+  "start": "Bagà",
+  "end": "Coll de Pal",
+  "genre": "moto",
+  "area": "Berguedà",
+  "roads": [
+   "BV-4024"
+  ],
+  "via": [
+   "Bagà",
+   "Coll de Pal"
+  ],
+  "expect": [
+   "BV-4024"
+  ]
+ },
+ {
+  "name": "Prat d'Aguiló",
+  "ref": "PISTA",
+  "start": "Montellà",
+  "end": "Refugi Prat d'Aguiló",
+  "genre": "four",
+  "area": "Cerdanya · Cadí",
+  "roads": [],
+  "via": [
+   "Montellà",
+   "Refugi Prat d'Aguiló"
+  ]
+ },
+ {
+  "name": "Cortals de l'Ingla",
+  "ref": "PISTA",
+  "start": "Bellver de Cerdanya",
+  "end": "Cortals de l'Ingla",
+  "genre": "four",
+  "area": "Cerdanya",
+  "roads": [],
+  "via": [
+   "Bellver de Cerdanya",
+   "Refugi dels Cortals de l'Ingla"
+  ]
+ },
+ {
+  "name": "Cap del Rec",
+  "ref": "PISTA",
+  "start": "Lles de Cerdanya",
+  "end": "Cap del Rec",
+  "genre": "four",
+  "area": "Cerdanya",
+  "roads": [],
+  "via": [
+   "Lles de Cerdanya",
+   "Refugi de Cap del Rec"
+  ]
+ },
+ {
+  "name": "Lluís Estasen",
+  "ref": "PISTA",
+  "start": "Saldes",
+  "end": "Refugi Lluís Estasen",
+  "genre": "four",
+  "area": "Berguedà · Pedraforca",
+  "roads": [],
+  "via": [
+   "Saldes",
+   "Refugi Lluís Estasen"
+  ]
+ },
+ {
+  "name": "Sant Joan de l'Erm",
+  "ref": "PISTA",
+  "start": "Montanissell",
+  "end": "Sant Joan de l'Erm",
+  "genre": "enduro",
+  "area": "Alt Urgell",
+  "roads": [],
+  "via": [
+   "Montanissell",
+   "Sant Joan de l'Erm"
+  ]
+ },
+ {
+  "name": "Santa Fe d'Organyà",
+  "ref": "PISTA",
+  "start": "Organyà",
+  "end": "Santa Fe d'Organyà",
+  "genre": "enduro",
+  "area": "Alt Urgell",
+  "roads": [],
+  "via": [
+   "Organyà",
+   "Santa Fe d'Organyà"
+  ]
+ },
+ {
+  "name": "Font Ferrera",
+  "ref": "PISTA",
+  "start": "Arnes",
+  "end": "Refugi de Font Ferrera",
+  "genre": "four",
+  "area": "Terra Alta · Els Ports",
+  "roads": [],
+  "via": [
+   "Arnes",
+   "Refugi de Font Ferrera"
+  ]
+ },
+ {
+  "name": "Montsant",
+  "ref": "PISTA",
+  "start": "Ulldemolins",
+  "end": "Sant Bartomeu del Montsant",
+  "genre": "enduro",
+  "area": "Priorat",
+  "roads": [],
+  "via": [
+   "Ulldemolins",
+   "Sant Bartomeu del Montsant"
+  ]
+ },
+ {
+  "name": "Falgars",
+  "ref": "PISTA",
+  "start": "La Pobla de Lillet",
+  "end": "Santuari de Falgars",
+  "genre": "enduro",
+  "area": "Berguedà",
+  "roads": [],
+  "via": [
+   "La Pobla de Lillet",
+   "Santuari de Falgars"
+  ]
+ },
+ {
+  "name": "Comallong",
+  "ref": "PISTA",
+  "start": "Bellver de Cerdanya",
+  "end": "Comallong",
+  "genre": "four",
+  "area": "Cerdanya",
+  "roads": [],
+  "via": [
+   "Bellver de Cerdanya",
+   "Refugi de Comallong"
+  ]
+ },
+ {
+  "name": "Vallferrera",
+  "ref": "PISTA",
+  "start": "Àreu",
+  "end": "Refugi de Vallferrera",
+  "genre": "four",
+  "area": "Pallars Sobirà",
+  "roads": [],
+  "via": [
+   "Àreu",
+   "Refugi de Vallferrera"
+  ]
+ },
+ {
+  "name": "Certascan",
+  "ref": "PISTA",
+  "start": "Tavascan",
+  "end": "Refugi de Certascan",
+  "genre": "four",
+  "area": "Pallars Sobirà",
+  "roads": [],
+  "via": [
+   "Tavascan",
+   "Refugi de Certascan"
+  ]
+ },
+ {
+  "name": "Gisclareny",
+  "ref": "PISTA",
+  "start": "Gisclareny",
+  "end": "Coll de Bauma",
+  "genre": "enduro",
+  "area": "Berguedà · Cadí",
+  "roads": [],
+  "via": [
+   "Gisclareny",
+   "Coll de Bauma"
+  ]
+ },
+ {
+  "name": "Coll de la Bena",
+  "ref": "PISTA",
+  "start": "Tuixent",
+  "end": "Coll de la Bena",
+  "genre": "enduro",
+  "area": "Alt Urgell · Cadí",
+  "roads": [],
+  "via": [
+   "Tuixent",
+   "Coll de la Bena"
+  ]
+ },
+ {
+  "name": "Josa de Cadí",
+  "ref": "PISTA",
+  "start": "Gósol",
+  "end": "Josa de Cadí",
+  "genre": "four",
+  "area": "Alt Urgell · Cadí",
+  "roads": [],
+  "via": [
+   "Gósol",
+   "Josa de Cadí"
+  ]
+ },
+ {
+  "name": "Sant Joan de Fàbregues",
+  "ref": "PISTA",
+  "start": "Rupit",
+  "end": "Sant Joan de Fàbregues",
+  "genre": "enduro",
+  "area": "Collsacabra",
+  "roads": [],
+  "via": [
+   "Rupit",
+   "Sant Joan de Fàbregues"
+  ]
+ },
+ {
+  "name": "Refugi Sant Jordi",
+  "ref": "PISTA",
+  "start": "Bagà",
+  "end": "Refugi Sant Jordi",
+  "genre": "four",
+  "area": "Berguedà · Cadí",
+  "roads": [],
+  "via": [
+   "Bagà",
+   "Refugi Sant Jordi, Bagà"
+  ]
+ },
+ {
+  "name": "Capafonts",
+  "ref": "PISTA",
+  "start": "Prades",
+  "end": "Capafonts",
+  "genre": "enduro",
+  "area": "Baix Camp · Prades",
+  "roads": [],
+  "via": [
+   "Prades",
+   "Capafonts"
+  ]
+ },
+ {
+  "name": "Santa Bàrbara",
+  "ref": "PISTA",
+  "start": "Horta de Sant Joan",
+  "end": "Santa Bàrbara",
+  "genre": "four",
+  "area": "Terra Alta",
+  "roads": [],
+  "via": [
+   "Horta de Sant Joan",
+   "Ermita de Santa Bàrbara, Horta de Sant Joan"
+  ]
+ },
+ {
+  "name": "Cabó",
+  "ref": "PISTA",
+  "start": "Organyà",
+  "end": "Cabó",
+  "genre": "four",
+  "area": "Alt Urgell",
+  "roads": [],
+  "via": [
+   "Organyà",
+   "Cabó"
+  ]
+ },
+ {
+  "name": "Boumort",
+  "ref": "PISTA",
+  "start": "Hortoneda",
+  "end": "Coll de Boumort",
+  "genre": "four",
+  "area": "Pallars Jussà",
+  "roads": [],
+  "via": [
+   "Hortoneda",
+   "Coll de Boumort"
+  ]
+ },
+ {
+  "name": "Lles – Arànser",
+  "ref": "PISTA",
+  "start": "Lles de Cerdanya",
+  "end": "Arànser",
+  "genre": "four",
+  "area": "Cerdanya",
+  "roads": [],
+  "via": [
+   "Lles de Cerdanya",
+   "Arànser"
+  ]
+ }
+]

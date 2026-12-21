@@ -1,0 +1,26 @@
+name: Rutes OSM
+on:
+  push:
+    paths: ['tools/routes-spec.json', 'tools/fetch_routes.py', '.github/workflows/routes.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: rutes
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests
+      - run: python tools/fetch_routes.py
+      - name: Desa els resultats
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tools/out
+          git commit -m "Rutes OSM descarregades" || echo "res de nou"
+          git pull --rebase
+          git push
