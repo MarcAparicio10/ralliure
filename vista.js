@@ -1,5 +1,5 @@
 // One elevation grid, with positions in the same frame as the route and vehicle.
-function landscape(canvas,H,light,onLoss){
+function landscape(canvas,H,light,onLoss,field){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:false,premultipliedAlpha:false,powerPreference:'low-power'})
  if(!gl)return null
  const program=gl.createProgram()
@@ -121,6 +121,19 @@ function landscape(canvas,H,light,onLoss){
    return (1-b)*((1-a)*field[m]+a*field[m+1])+b*((1-a)*field[m+1280]+a*field[m+1281])
   }
   let k=0
+  // The fine relief, where loaded, near the route.
+  if(field?.on()){
+   for(let j=0;j<n;j++){
+    const iy=yc+coord[j],v=Math.min(766.9999,Math.max(0,iy))
+    for(let i=0;i<n;i++){
+     const ix=xc+coord[i],u=Math.min(1278.9999,Math.max(0,ix))
+     vertices[k++]=ix;vertices[k++]=iy
+     vertices[k++]=field.height(u,v);vertices[k++]=field.light(u,v)
+    }
+   }
+   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW)
+   return
+  }
   for(let j=0;j<n;j++){
    const iy=yc+coord[j],v=Math.min(766.9999,Math.max(0,iy)),row=(v|0)*1280,b=v%1
    for(let i=0;i<n;i++){

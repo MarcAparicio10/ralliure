@@ -1,13 +1,13 @@
 // RAL·LIURE service worker: the app works without coverage once it has been opened.
 // Core files are cached on install. Map tiles, relief and voices are cached as they
 // are used, or all at once with "Desa per anar sense cobertura" (files.json).
-const VERSION = 'ralliure-v31'
+const VERSION = 'ralliure-v32'
 const CORE = [
  './', 'index.html', 'manifest.webmanifest', 'favicon.png', 'icona-180.png', 'icona-192.png',
  'leaflet.css', 'cockpit.css', 'stage.css', 'garage.css', 'ralliure.css', 'drive.css', 'guidance.css', 'sport.css', 'extras.css',
  'leaflet.js', 'routes.js', 'catalog.js', 'views.js', 'analysis.js', 'clips.js', 'castella.js', 'consells.js', 'cartography.js',
  'vista.js', 'raster.js', 'gr.js', 'car.js', 'studio.js', 'terrain.js', 'routes-ui.js', 'chrono.js', 'safety.js',
- 'positioning.js', 'tracking.js', 'garage.js', 'coach.js', 'limits.js', 'guidance.js', 'metres.js', 'notes.js', 'app.js', 'extras.js',
+ 'positioning.js', 'tracking.js', 'garage.js', 'coach.js', 'limits.js', 'guidance.js', 'metres.js', 'notes.js', 'app.js', 'extras.js', 'perf.js',
  'ralliure.webp', 'vehicles.webp', 'Inter_400Regular.ttf', 'Inter_700Bold.ttf', 'BarlowCondensed_700Bold.ttf', 'BarlowCondensed_700Bold_Italic.ttf',
  'test.mp3'
 ]
@@ -28,6 +28,14 @@ self.addEventListener('fetch', event => {
  const request = event.request
  if (request.method !== 'GET') return
  const url = new URL(request.url)
+ // Fine elevation tiles (AWS Terrain, zoom 13): kept for use without coverage.
+ if (url.hostname === 's3.amazonaws.com' && url.pathname.startsWith('/elevation-tiles-prod/')) {
+  event.respondWith(caches.open('dem-terrarium').then(cache => cache.match(request).then(hit => hit || fetch(request).then(response => {
+   if (response.ok) cache.put(request, response.clone())
+   return response
+  }))))
+  return
+ }
  if (url.origin !== location.origin) return
  // Media elements ask for byte ranges; iOS needs real 206 answers, so leave them to the network.
  if (request.headers.has('range')) return

@@ -159,9 +159,26 @@ function saveOffline(button, note) {
    bar.hidden = false; bar.firstElementChild.style.width = (100 * data.done / data.total) + '%'
    note('Desant… ' + Math.round(data.bytes / 1048576) + ' MB')
    if (data.finished) {
-    button.disabled = false
-    note(data.failed ? 'Desat amb ' + data.failed + ' fitxers pendents. Torna-ho a provar amb connexió.' : 'Llest: mapes locals, relleu i veus disponibles sense cobertura.')
-    try { localStorage.setItem('ralliure-offline', String(Date.now())) } catch {}
+    const pending = data.failed
+    // Then the fine relief (14 m) of every tramo of the catalogue.
+    const tiles = demTiles()
+    let n = 0, bad = 0
+    const queue = tiles.slice()
+    const worker = async () => {
+     while (queue.length) {
+      const t = queue.shift()
+      try { const r = await fetch(FINE_DEM + '13/' + t + '.png', {mode: 'cors'}); if (!r.ok) bad++ } catch { bad++ }
+      n++
+      bar.firstElementChild.style.width = (100 * n / tiles.length) + '%'
+      note('Relleu detallat… ' + n + ' / ' + tiles.length)
+     }
+    }
+    Promise.all([worker(), worker(), worker(), worker()]).then(() => {
+     button.disabled = false
+     const missing = pending + bad
+     note(missing ? 'Desat amb ' + missing + ' fitxers pendents. Torna-ho a provar amb connexió.' : 'Llest: mapes, relleu detallat i veus disponibles sense cobertura.')
+     try { localStorage.setItem('ralliure-offline', String(Date.now())) } catch {}
+    })
    }
   }
   reg.active.postMessage({type: 'precache-all'}, [channel.port2])
@@ -188,7 +205,7 @@ function openShare(appOnly = false) {
  html += '<div class="shareBox">'
  if (link && (!embedded || appOnly)) html += option('sendLink', 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12m-4-8 4-4 4 4', navigator.share ? 'Envia l’enllaç' : 'Copia l’enllaç', 'WhatsApp, Telegram, correu…')
  if (!appOnly) html += option('getGPX', 'M4 15v5h16v-5M12 4v11m-5-5 5 5 5-5', 'Descarrega el GPX', 'Per a Garmin, OsmAnd, Wikiloc o per passar-lo a un amic')
- if (canWorkOffline) html += option('saveOffline', 'M5 12a7 7 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', 'Desa per anar sense cobertura', 'Mapes locals, relleu i veus (uns 25 MB). Ideal per a pistes i enduro')
+ if (canWorkOffline) html += option('saveOffline', 'M5 12a7 7 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', 'Desa per anar sense cobertura', 'Mapes locals, relleu detallat i veus (uns 40 MB). Ideal per a pistes i enduro')
  if (!installed()) html += option('installGuide', 'M12 3v12m-5-5 5 5 5-5M5 21h14', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
  if (false) html += option('installApp', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
  html += '<div class="offlineBar" id="offlineBar" hidden><i></i></div><small id="shareNote" role="status"></small></div>'
@@ -255,8 +272,17 @@ const installed = () => matchMedia('(display-mode: standalone)').matches || navi
 const appLink = () => embedded && LIVE_URL ? LIVE_URL : (location.origin + location.pathname).replace(/index\.html$/, '')
 const step = (n, html) => '<li><b>' + n + '</b><span>' + html + '</span></li>'
 const shareGlyph = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-8 4-4 4 4M6 11H5v9h14v-9h-1"/></svg>'
-function openInstall() {
+async function openInstall() {
  if (mode === 'play') pause()
+ // Android/Samsung: the system install dialog, straight away.
+ if (!embedded && !installed() && !installEvent && isAndroid) await new Promise(r => setTimeout(r, 900))
+ if (!embedded && !installed() && installEvent) {
+  try {
+   installEvent.prompt()
+   installEvent.userChoice.then(c => { if (c?.outcome === 'accepted') status('Instal·lant RAL·LIURE…') }).catch(() => {})
+  } catch {}
+  installEvent = null; refreshInstall(); return
+ }
  let html = ''
  if (embedded) {
   html = '<p class="sub">Aquí dins de Claude no es pot instal·lar. Obre l’adreça de l’app al navegador del mòbil:</p><span class="shareLink" id="installLink"></span><div class="shareBox"><button id="copyInstall" class="primary">Copia l’enllaç</button></div>' + (LIVE_URL ? '<p><a href="' + LIVE_URL + '" target="_blank" rel="noopener">Obre RAL·LIURE ↗</a></p>' : '')
@@ -267,6 +293,8 @@ function openInstall() {
  } else if (otherIOSBrowser) {
   html = '<p class="sub">Al iPhone només Safari instal·la apps web de manera fiable. Obre aquest enllaç a <b>Safari</b>:</p><span class="shareLink" id="installLink"></span><div class="shareBox"><button id="copyInstall" class="primary">Copia l’enllaç</button></div><ol class="steps">' +
    step(1, 'Obre <b>Safari</b> i enganxa l’enllaç a la barra d’adreces.') + step(2, 'Segueix els passos que et sortiran allà.') + '</ol>'
+ } else if (isIOS && !otherIOSBrowser) {
+  return iosPointer()
  } else if (isIOS) {
   html = '<p class="sub">Al iPhone s’instal·la des del menú de Safari:</p><ol class="steps">' +
    step(1, 'Toca el botó ' + shareGlyph + ' <b>Compartir</b> de la barra de Safari (a baix). Si no el veus, toca <b>···</b> a baix a la dreta i després <b>Compartir</b>.') +
@@ -318,4 +346,88 @@ if (!installed() && !bannerOff && matchMedia('(pointer: coarse)').matches) {
  const close = () => { bar.remove(); try { localStorage.setItem('ralliure-install-banner', 'off') } catch {} }
  $('bannerGo').onclick = () => { bar.remove(); openInstall() }
  $('bannerX').onclick = close
+}
+
+// ---------- Mode bateria baixa (V31) ----------
+const saverBtn = document.createElement('button')
+saverBtn.id = 'saver'; saverBtn.type = 'button'
+$('layers').append(saverBtn)
+function saverUI() {
+ const on = perf.saver
+ saverBtn.innerHTML = icon('M3 8h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM21 11v2' + (on ? 'M5 11h3v2H5z' : 'M5 11h9v2H5z'))
+ saverBtn.setAttribute('aria-pressed', String(on))
+ const label = on ? 'Mode bateria baixa activat' + (perf.saverWhy === 'auto' ? ' (automàtic)' : '') : 'Activa el mode bateria baixa'
+ saverBtn.title = label; saverBtn.setAttribute('aria-label', label)
+ document.body.classList.toggle('saver', on)
+}
+let saverTimer
+function saverToast(text) {
+ let n = document.querySelector('.saverNote')
+ if (!n) { n = document.createElement('div'); n.className = 'saverNote'; n.setAttribute('role', 'status'); document.querySelector('main section').append(n) }
+ n.textContent = text; n.hidden = false
+ clearTimeout(saverTimer); saverTimer = setTimeout(() => { n.hidden = true }, 2600)
+}
+saverBtn.onclick = () => {
+ perf.setSaver(!perf.saver, 'manual')
+ saverToast(perf.saver ? 'Bateria baixa: 30 fps i gràfics lleugers' : 'Gràfics complets · ' + perf.hz + ' Hz')
+}
+let wasSaver = perf.saver
+perf.onChange(() => {
+ saverUI(); terrain.refine()
+ if (perf.saver !== wasSaver && perf.saverWhy === 'auto') saverToast(perf.saver ? 'Bateria baixa: gràfics lleugers activats' : 'Gràfics complets')
+ wasSaver = perf.saver
+})
+saverUI()
+
+// iPhone: Apple no deixa obrir «Afegeix a la pantalla d'inici» des d'una web.
+// Assenyalem el botó exacte de Safari amb una fletxa sobre la pantalla.
+function iosPointer() {
+ document.getElementById('iosPointer')?.remove()
+ const v = +(ua.match(/OS (\d+)_/) || [])[1] || 0
+ const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+ const modern = v >= 26
+ const o = document.createElement('div')
+ o.id = 'iosPointer'
+ o.className = ipad ? 'top' : modern ? 'right' : 'center'
+ o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Com afegir RAL·LIURE a la pantalla d’inici')
+ const first = ipad ? 'Toca ' + shareGlyph + ' <b>Compartir</b>, a dalt a la dreta.'
+  : modern ? 'Toca <b>···</b> aquí baix i després ' + shareGlyph + ' <b>Compartir</b>.'
+  : 'Toca ' + shareGlyph + ' <b>Compartir</b>, aquí baix.'
+ o.innerHTML = '<div class="card"><img src="icona-192.png" alt="" width="52" height="52"><ol class="steps">' +
+  step(1, first) + step(2, 'Toca <b>Afegeix a la pantalla d’inici</b> (llisca la llista si no el veus).') + step(3, 'Toca <b>Afegeix</b>.') +
+  '</ol><button type="button" class="primary" id="pointerOk">D’acord</button><button type="button" id="pointerHelp">No ho trobo</button></div><div class="arrow" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 2v50m-14-14 14 16 14-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+ document.body.append(o)
+ const close = () => o.remove()
+ $('pointerOk').onclick = close
+ o.onclick = e => { if (e.target === o) close() }
+ $('pointerHelp').onclick = () => { close(); openInstallHelp() }
+}
+function openInstallHelp() {
+ modal('Instal·la l’app', '<ol class="steps">' +
+  step(1, 'Comprova que l’has obert amb <b>Safari</b>. Si ets dins de WhatsApp, Instagram o una altra app, toca «Obre a Safari» o la brúixola.') +
+  step(2, 'A Safari, toca ' + shareGlyph + ' <b>Compartir</b>. A l’iOS 26 és dins de <b>···</b>, a baix a la dreta.') +
+  step(3, 'Llisca cap avall i toca <b>Afegeix a la pantalla d’inici</b>. Si no hi és, toca <b>Edita les accions</b> al final de la llista i activa-la.') +
+  '</ol><p class="note">Adreça: ' + escapeXML(appLink()) + '</p>')
+}
+
+// Zoom-13 relief tiles around every tramo of the catalogue (same margin as the 3D view).
+function demTiles() {
+ const set = new Set()
+ for (const r of routes) {
+  if (r.ref === 'GPX') continue
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const [la, lo] of r.p) {
+   const n = 2 ** 13 * 256, X = (lo / 360 + .5) * n, Y = (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n
+   x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y)
+  }
+  let pad = 100, nx, ny, tx0, ty0
+  for (;;) {
+   tx0 = Math.floor((x0 - pad) / 256); ty0 = Math.floor((y0 - pad) / 256)
+   nx = Math.floor((x1 + pad) / 256) - tx0 + 1; ny = Math.floor((y1 + pad) / 256) - ty0 + 1
+   if (nx * ny <= 40 || pad <= 32) break
+   pad -= 24
+  }
+  if (nx * ny <= 40) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) set.add((tx0 + i) + '/' + (ty0 + j))
+ }
+ return [...set]
 }

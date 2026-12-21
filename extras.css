@@ -35,3 +35,21 @@ body[data-mode=gps] #share{display:none}
 #installBanner #bannerX{width:34px;height:34px;padding:0;justify-content:center;background:none;border:0;color:#fff9}
 @media(max-width:520px){.gBar #import{width:40px;padding:0;justify-content:center;font-size:0;gap:0}.gBar #import svg{margin:0}#shareApp{width:40px}.gBar{column-gap:6px}}
 @media(max-width:350px){#installApp2 span{display:none}#installApp2{width:40px;padding:0;justify-content:center}}
+/* V31 · Rendiment: el desenfocament de fons es recalcula a cada fotograma sobre el 3D en moviment. */
+body[data-mode=play] *,body[data-mode=gps] *,body.saver *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-mode=play] :is(.flag,#status,#layers,.tools button,#compass,#profile),body[data-mode=gps] :is(.flag,#status,#layers,.tools button,#compass,#profile),body.saver :is(.flag,#status,#layers,.tools button,#compass,#profile){background:#101418f5}
+#saver svg{flex:none;width:20px;height:20px;min-width:20px}
+#saver{display:flex;align-items:center;justify-content:center}
+#saver[aria-pressed=true]{background:#43d17a!important;color:#07130b!important}
+.saverNote{position:absolute;left:50%;top:38%;max-width:90%;white-space:normal;text-align:center;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:10px;background:#101418f5;border:1px solid #43d17a88;color:#e9fff0;font-size:13px;pointer-events:none}
+#iosPointer{position:fixed;inset:0;z-index:200;background:#000a;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 16px calc(78px + env(safe-area-inset-bottom))}
+#iosPointer .card{width:min(420px,100%);background:#17191c;border:1px solid #ffd13766;border-radius:16px;padding:16px;display:grid;gap:8px;box-shadow:0 18px 40px #000b}
+#iosPointer .card img{border-radius:12px;justify-self:center}
+#iosPointer .card button{justify-content:center;min-height:46px}
+#iosPointer .card .steps{margin:4px 0}
+#iosPointer .arrow{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;width:40px;height:60px;margin-left:-20px;color:#ffd137;animation:nudge 1s ease-in-out infinite;filter:drop-shadow(0 2px 6px #000)}
+#iosPointer.right .arrow{left:auto;right:22px;margin:0}
+#iosPointer.top{justify-content:flex-start;padding-top:80px}
+#iosPointer.top .arrow{bottom:auto;top:6px;left:auto;right:56px;margin:0;transform:rotate(180deg);animation-name:nudgeUp}
+@keyframes nudge{50%{transform:translateY(10px)}}
+@keyframes nudgeUp{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(10px)}}

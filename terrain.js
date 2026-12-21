@@ -1,3 +1,4 @@
+const FINE_DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'
 // Projected height field. Coordinates in local zoom-11 tile pixels, heights in metres.
 function createTerrain(){
  const stride=1280,H=new Float32Array(stride*768),light=H.slice(),unit=57.15
@@ -52,10 +53,35 @@ function createTerrain(){
   }
  }
  const xy=([lat,lon])=>[(lon/360+.5)*524288-zoneX*256-.5,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*262144-zoneY*256-.5]
- function height(x,y){
+ function coarseHeight(x,y){
   if(x<0||y<0||x>=1279||y>=767)return 0
   let i=(x|0)+(y|0)*stride,u=x%1,v=y%1
   return ((1-u)*H[i]+u*H[i+1])*(1-v)+v*((1-u)*H[i+stride]+u*H[i+stride+1])
+ }
+ function coarseLight(x,y){
+  if(x<0||y<0||x>=1279||y>=767)return 0
+  let i=(x|0)+(y|0)*stride,u=x%1,v=y%1
+  return ((1-u)*light[i]+u*light[i+1])*(1-v)+v*((1-u)*light[i+stride]+u*light[i+stride+1])
+ }
+ // V31 · Fine relief: 14 m elevation tiles (zoom 13) around the route, blended
+ // into the 57 m field so the road, the mesh and the profile share one surface.
+ let fine=null,fineToken=0
+ function fineAt(field,x,y,base){
+  const fx=(x+zoneX*256+.5)*4-.5-fine.ox,fy=(y+zoneY*256+.5)*4-.5-fine.oy
+  const W=fine.w
+  if(fx<0||fy<0||fx>=W-1||fy>=fine.h-1)return base
+  const i=(fx|0)+(fy|0)*W,u=fx%1,v=fy%1
+  const val=((1-u)*field[i]+u*field[i+1])*(1-v)+v*((1-u)*field[i+W]+u*field[i+W+1])
+  const edge=Math.min(fx,fy,W-1-fx,fine.h-1-fy)
+  return base+(val-base)*Math.min(1,edge/48)
+ }
+ function height(x,y){
+  const base=coarseHeight(x,y)
+  return fine?fineAt(fine.F,x,y,base):base
+ }
+ function lightAt(x,y){
+  const base=coarseLight(x,y)
+  return fine?fineAt(fine.L,x,y,base):base
  }
  function point(ll){let [x,y]=xy(ll);return [x,y,height(x,y)]}
  function tile(x,y,b){
@@ -74,19 +100,9 @@ function createTerrain(){
  function setup(){
   if(!a||loaded<15||failed)return
   abandonFrame()
+  fine=null;fineToken++
   points=a.p.map(point)
-  ride=[]
-  if(a.len<500000){
-   for(let m=0;m<a.len;m+=6){
-    const c=point(a.at(m))
-    if(m>0&&m+6<a.len){
-     const x=point(a.at(m-6)),y=point(a.at(m+6))
-     for(let j=0;j<3;j++)c[j]=.5*c[j]+.25*(x[j]+y[j])
-    }
-    ride.push(c)
-   }
-   ride.push(points.at(-1))
-  }
+  buildRide()
   buildRoad()
   valid=points.every(([x,y])=>x>=1&&y>=1&&x<1278&&y<766)
   $('relief').disabled=!valid
@@ -107,6 +123,98 @@ function createTerrain(){
   switchView(preference&&available);fitScene()
   if(map.hasLayer(streets))streets.redraw()
   if(fix&&follow)center=fix
+  if(valid)loadFine()
+ }
+ function buildRide(){
+  ride=[]
+  if(a.len<500000){
+   for(let m=0;m<a.len;m+=6){
+    const c=point(a.at(m))
+    if(m>0&&m+6<a.len){
+     const x=point(a.at(m-6)),y=point(a.at(m+6))
+     for(let j=0;j<3;j++)c[j]=.5*c[j]+.25*(x[j]+y[j])
+    }
+    ride.push(c)
+   }
+   ride.push(points.at(-1))
+  }
+ }
+ function loadFine(){
+  const token=++fineToken
+  if(!gpu||!valid||!points.length||r.ref==='GPX'&&a.len>60000)return
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
+  for(const [x,y] of points){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  let pad=25,tx0,ty0,nx,ny
+  for(;;){
+   const g=(v,o)=>(v+o*256+.5)*4
+   tx0=Math.floor(g(x0-pad,zoneX)/256);ty0=Math.floor(g(y0-pad,zoneY)/256)
+   nx=Math.floor(g(x1+pad,zoneX)/256)-tx0+1;ny=Math.floor(g(y1+pad,zoneY)/256)-ty0+1
+   if(nx*ny<=40||pad<=8)break
+   pad-=6
+  }
+  if(nx*ny>40)return
+  const W=nx*256,B=ny*256,F=new Float32Array(W*B).fill(NaN)
+  const cn=document.createElement('canvas');cn.width=cn.height=256
+  const g=cn.getContext('2d',{willReadFrequently:true})
+  let left=nx*ny,loadedTiles=0
+  const done=()=>{if(--left===0&&token===fineToken)finishFine(token,{ox:tx0*256,oy:ty0*256,w:W,h:B,F},loadedTiles/(nx*ny))}
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+   const img=new Image()
+   img.crossOrigin='anonymous'
+   img.onload=()=>{
+    if(token!==fineToken)return
+    try{
+     g.drawImage(img,0,0)
+     const b=g.getImageData(0,0,256,256).data
+     for(let k=0;k<65536;k++)F[i*256+(k&255)+W*(j*256+(k>>8))]=Math.max(0,b[k*4]*256+b[k*4+1]+b[k*4+2]/256-32768)
+     loadedTiles++
+    }catch{}
+    done()
+   }
+   img.onerror=done
+   img.src=FINE_DEM+'13/'+(tx0+i)+'/'+(ty0+j)+'.png'
+  }
+ }
+ function finishFine(token,f,share){
+  if(token!==fineToken||share<.5)return
+  const {F,w:W,h:B}=f
+  // Missing tiles take the coarse field. Reject data that disagrees with it.
+  const diffs=[]
+  for(let y=0;y<B;y+=8)for(let x=0;x<W;x+=8){
+   const i=x+y*W
+   if(Number.isNaN(F[i]))continue
+   const base=coarseHeight((f.ox+x+.5)/4-.5-zoneX*256,(f.oy+y+.5)/4-.5-zoneY*256)
+   if(base>2)diffs.push(F[i]-base)
+  }
+  diffs.sort((p,q)=>p-q)
+  if(diffs.length<50||Math.abs(diffs[diffs.length>>1])>35)return
+  for(let y=0;y<B;y++)for(let x=0;x<W;x++){
+   const i=x+y*W
+   if(Number.isNaN(F[i]))F[i]=coarseHeight((f.ox+x+.5)/4-.5-zoneX*256,(f.oy+y+.5)/4-.5-zoneY*256)
+  }
+  // Same northwest sun and leeward occlusion as the coarse field, at 4× the detail.
+  const L=new Float32Array(W*B)
+  for(let y=1;y<B-1;y++)for(let x=1;x<W-1;x++){
+   const i=x+y*W
+   const gx=(F[i-1]-F[i+1])/12.5,gy=(F[i-W]-F[i+W])/12.5
+   const sun=(.57-.72*gx-.6*gy)/Math.sqrt(1+gx*gx+gy*gy)
+   let shade=0
+   for(let j=2;j<=14;j+=3){
+    const k=j*4
+    if(x-k<0||y-k<0)break
+    shade=Math.max(shade,(F[i-k*(W+1)]-F[i])/j-24||0)
+   }
+   L[i]=Math.max(0,sun)*Math.max(.3,1-shade/42)
+  }
+  f.L=L;fine=f
+  points=a.p.map(point)
+  buildRide();buildRoad()
+  profile=Array.from({length:301},(_,i)=>point(a.at(i*a.len/300))[2])
+  low=Math.min(...profile);high=Math.max(...profile)
+  if(fix)fix[2]=height(fix[0],fix[1])
+  if(center&&center!==fix)center=[center[0],center[1],height(center[0],center[1])]
+  forestCells.clear();gpu?.reset();abandonFrame();request(true)
+  if(map.hasLayer(streets))streets.redraw()
  }
  function inside([x,y]){return x>=0&&x<1279&&y>=0&&y<767}
  function abandonFrame(){
@@ -167,7 +275,7 @@ function createTerrain(){
    ground.replaceWith(fresh);ground=fresh;fresh.id='ground';fresh.setAttribute('aria-hidden','true')
    gpu=null;$('scene').dataset.engine='raster';request(true)
   }
-  try{gpu=landscape(ground,H,light,lost)}catch{lost()}
+  try{gpu=landscape(ground,H,light,lost,{on:()=>!!fine,height,light:lightAt})}catch{lost()}
   $('scene').dataset.engine=gpu?'mesh':'raster'
  }
  function skin(){
@@ -196,7 +304,7 @@ function createTerrain(){
  function camera(){
   w=road.clientWidth;h=road.clientHeight
   const moving=mode==='play'||mode==='gps'
-  pixel=Math.min(devicePixelRatio,2,Math.sqrt((moving?1150000:2200000)/(w*h)))
+  pixel=Math.min(perf.saver?1:devicePixelRatio,2,Math.sqrt((moving?1150000:2200000)/(w*h)))*(moving?perf.scale:Math.max(.8,perf.scale))
   const W=Math.round(w*pixel),B=Math.round(h*pixel)
   if(road.width!==W||road.height!==B){road.width=ribbon.width=W;road.height=ribbon.height=B}
   for(const g of [ctx,ink]){g.setTransform(pixel,0,0,pixel,0,0);g.lineJoin=g.lineCap='round'}
@@ -304,9 +412,9 @@ function createTerrain(){
   for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k+=4){
    const x=ox+i*d,y=oy+j*d
    if(x<1||y<1||x>=1278||y>=766)continue
-   const t=height(x,y),ix=Math.floor(x)+Math.floor(y)*1280,u=x%1,v=y%1
+   const t=height(x,y)
    if(t<1)continue
-   const b=((1-u)*light[ix]+u*light[ix+1])*(1-v)+v*((1-u)*light[ix+1280]+u*light[ix+1281])
+   const b=lightAt(x,y)
    const k1=Math.abs(t-interval*Math.round(t/interval))
    const line=k1<Math.min(interval*.1,Math.max(.24,8*d))
    const val=line?180:b>.62?115:4
@@ -562,7 +670,7 @@ function createTerrain(){
   }
   trees.sort((a,b)=>b[5]-a[5])
   ink.save()
-  const cut=Math.max(0,trees.length-(gpu||mode==='paused'?1580:1040))
+  const cut=Math.max(0,trees.length-Math.min(perf.trees,gpu||mode==='paused'?1580:1040))
   for(let j=cut;j<trees.length;j++){
    const [x,y,s,o,k]=trees[j]
    ink.globalAlpha=o
@@ -788,7 +896,7 @@ function createTerrain(){
    if(p.k>1.82&&highA+highB>.24){
     const dx=.5*(E[0]-D[0]+B[0]-A[0]),dy=.5*(E[1]-D[1]+B[1]-A[1])
     const vx=.5*(A[0]+B[0]-D[0]-E[0]),vy=.5*(A[1]+B[1]-D[1]-E[1])
-    if(Math.abs(dx*vy-dy*vx)>1.3){
+    if(!perf.lite&&Math.abs(dx*vy-dy*vx)>1.3){
      ink.save();ink.clip()
      ink.transform(dx/32,dy/32,vx/192,vy/192,D[0],D[1])
      ink.drawImage(rockTile(),p.i%32*32,0,32,192,-1,-5,35,202)
@@ -796,7 +904,7 @@ function createTerrain(){
      if(!bright)facet(A,B,E,D,'#1c243754')
     }
    }
-   if(p.k>2.65&&highA>1.28){
+   if(!perf.saver&&p.k>2.65&&highA>1.28){
     const l=p.k*(3.46+.94*Math.sin(.37*p.i))
     if(p.i%5!==1)ink.drawImage(roadside(p.i%8),A[0]-.52*l,A[1]-.49*l,l,l*.59)
     if(p.i%3===0)ink.drawImage(crown(12+(p.i%4)),D[0]-.57*l,D[1]-l*1.1,l*1.24,l*1.32)
@@ -829,7 +937,7 @@ function createTerrain(){
   ink.save()
   for(const line of sections)for(let j=0;j<line.length-1;j++){
    const {x,y,k,dx,dy,i}=line[j],b=line[j+1]
-   if(k<1.7)continue
+   if(k<1.7||perf.lite)continue
    const horizontal=(dx+b.dx)*edge/256,vertical=(dy+b.dy)*edge/256
    ink.save()
    ink.transform(horizontal,vertical,(b.x-x)/48,(b.y-y)/48,x-horizontal*128,y-vertical*128)
@@ -840,7 +948,7 @@ function createTerrain(){
 
   // Broken shade varies with tree cover and follows the road surface.
   for(const line of sections)for(const {x,y,k,dx,dy,i} of line){
-   if(!tex||k<1.35||i%4!==0)continue
+   if(!tex||perf.lite||k<1.35||i%4!==0)continue
    const {p,nx,ny}=spine[i]
    const u=(p[0]-texture.ox-nx*20)*2048/texture.extent,v=(p[1]-texture.oy-ny*20)*2048/texture.extent
    const j=4*((u|0)+2048*(v|0))
@@ -950,7 +1058,7 @@ function createTerrain(){
    return
   }
   // Render samples are independent of timing and GPS matching.
-  scenery();houses();verges();paintRoad()
+  scenery();if(!perf.saver){houses();verges()}paintRoad()
   const y=Math.max(0,horizon-.116)
   const mist=ink.createLinearGradient(0,h*y,0,h*(y+.302))
   mist.addColorStop(0,'#fff2dc00');mist.addColorStop(.32,'#ffecce36');mist.addColorStop(.61,'#bfdded15');mist.addColorStop(1,'#cfecff00')
@@ -1090,12 +1198,18 @@ function createTerrain(){
  function request(background=false){
   if(!active||!valid)return
   dirty ||= background
-  if(!frame)frame=requestAnimationFrame(()=>{
+  if(!frame)frame=requestAnimationFrame(ts=>{
    frame=0;if(!active||!valid||!road.clientWidth||!road.clientHeight)return
+   const start=performance.now()
+   // Draw at the screen's rate (60/90/120 Hz), or 30 fps in battery saver.
+   if(!perf.due(start)){request(dirty);return}
    if(dirty){
     // Give the browser an opportunity to start the audio device first.
-    if(mode==='play'&&waitingForVoice()&&performance.now()-lastCpu<145){request(true);return}
+    if(mode==='play'&&waitingForVoice()&&start-lastCpu<145){request(true);return}
     camera();terrain();paintPath();dirty=false;lastCpu=performance.now()
+    route()
+    if(driving&&(mode==='play'||mode==='gps'))perf.frame(start,performance.now()-start,ts)
+    return
    }
    route()
   })

@@ -33,7 +33,7 @@ function carGL(canvas,detail){
  precision highp float;
  varying vec3 norm,albedo,view,pos;
  varying float mat,z;
- uniform vec4 pose;uniform float mirror;
+ uniform vec4 pose;uniform float mirror,outdoor;
  float sq(float x){return x*x;}
  float softbox(float t,float w,float blur){return 1.-smoothstep(w,w+blur,abs(t));}
  void main(){
@@ -59,6 +59,10 @@ function carGL(canvas,detail){
     vec3(.32,.33,.31)*bounce+vec3(.64,.73,.85)*smoothstep(.38,1.,h);
    vec3 panels=vec3(1.,.945,.84)*(.285*ceiling+.24*ribbon+.41*flank+.89*sun)
                       +vec3(.72,.86,1.)*(.46*rim+.27*upper);
+   // On the stage: open sky above, warm sun, olive ground below, in place of the studio softboxes.
+   vec3 sky=mix(vec3(.19,.2,.13),vec3(.47,.64,.83),smoothstep(-.14,.32,h))+vec3(.62,.72,.84)*smoothstep(.45,1.,h);
+   env=mix(env,sky+vec3(1.,.9,.72)*sun*.7,outdoor);
+   panels=mix(panels,vec3(1.,.95,.84)*(.9*sun+.16*ceiling)+vec3(.72,.86,1.)*.12*upper,outdoor);
    vec3 base=albedo*(vec3(.49,.54,.615)+vec3(.44,.411,.36)*key+.17*fill+.16*up);
    float lum=dot(albedo,vec3(.23,.64,.13));
    float ao=.48+.52*smoothstep(-.01,.50,z);
@@ -117,6 +121,7 @@ function carGL(canvas,detail){
  gl.useProgram(program)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
  const mirror=gl.getUniformLocation(program,'mirror')
+ gl.uniform1f(gl.getUniformLocation(program,'outdoor'),detail?0:1)
  const pose=gl.getUniformLocation(program,'pose'),zoom=gl.getUniformLocation(program,'zoom')
  const attrs=['P','N','C','M'].map(name=>gl.getAttribLocation(program,name))
  const meshes=new Map()
