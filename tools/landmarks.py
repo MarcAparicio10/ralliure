@@ -40,6 +40,7 @@ def classify(t):
     return None
 
 BASE = {'sanctuary': 10, 'castle': 9, 'waterfall': 7, 'church': 7, 'chapel': 6, 'peak': 6, 'lake': 6, 'viewpoint': 6, 'hut': 5, 'pass': 5, 'ruins': 5, 'monument': 4}
+BUILT = ('church', 'chapel', 'sanctuary', 'castle', 'hut')
 REACH = {'peak': 1600, 'lake': 500, 'pass': 120}
 
 def along(p, cum, q):
@@ -119,14 +120,19 @@ for r in routes:
         lat = el.get('lat') or el.get('center', {}).get('lat'); lon = el.get('lon') or el.get('center', {}).get('lon')
         if lat is None: continue
         d, m, side = along(p, cum, (lat, lon))
-        if d > REACH.get(typ, 250): continue
+        far = typ in BUILT and d <= 1200
+        if d > REACH.get(typ, 250) and not far: continue
         name = t.get('name') or {'viewpoint': 'Mirador', 'hut': 'Refugi'}.get(typ)
         if not name: continue
+        # Generic or numbered names (dry-stone huts, lime kilns...) say nothing to the driver.
+        name = re.sub(r'\s*\([^)]*\)\s*', ' ', name).strip()
+        if re.search(r'\d', name) or re.match(r'(?i)^(barraca|forn|ru[iï]nes?|caseta|cabana|masia|mas |pou |font )', name) or len(name) < 3: continue
         score = BASE[typ] + (3 if 'wikidata' in t else 0) + (2 if 'wikipedia' in t else 0) - d / REACH.get(typ, 250) * 2
         ele = t.get('ele')
         try: ele = round(float(str(ele).split()[0].replace(',', '.'))) if ele else None
         except Exception: ele = None
-        cand.append({'n': name[:46], 't': typ, 'lat': round(lat, 6), 'lon': round(lon, 6), 'm': round(m), 'd': round(d), 's': side, 'e': ele, '_score': score})
+        if d > REACH.get(typ, 250): score -= 8   # far building: only if the route has nothing better
+        cand.append({'n': name[:46], 't': typ, 'lat': round(lat, 6), 'lon': round(lon, 6), 'm': round(m), 'd': round(d), 's': side, 'e': ele, '_score': score, '_far': d > REACH.get(typ, 250)})
     cand.sort(key=lambda c: -c['_score'])
     pick, seen = [], set()
     for c in cand:
@@ -136,7 +142,12 @@ for r in routes:
         if any(abs(x['m'] - c['m']) < 250 and x['t'] == c['t'] for x in pick): continue
         pick.append(c); seen.add(key)
         if len(pick) >= 6: break
-    for c in pick: c.pop('_score')
+    # A far building only when the route has no building of its own nearby; at most one.
+    if any(c['t'] in BUILT and not c['_far'] for c in pick): pick = [c for c in pick if not c['_far']]
+    else:
+        farb = [c for c in pick if c['_far']]
+        pick = [c for c in pick if not c['_far']] + farb[:1]
+    for c in pick: c.pop('_score'); c.pop('_far')
     pick.sort(key=lambda c: c['m'])
     out[r['name']] = pick
     report.append(f'- **{r["name"]}** ({r["genre"]}): ' + (', '.join(f'{c["n"]} [{c["t"]}] {c["d"]} m' for c in pick) or 'cap'))
