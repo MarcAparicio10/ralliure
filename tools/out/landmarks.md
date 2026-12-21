@@ -1,12 +1,12 @@
 # Llocs singulars
 
 - **Collsacreu** (car): Església de Sant Marti [church] 131 m, Turó del Fangar [peak] 948 m, Collsacreu [pass] 0 m, Església de Sant Andreu [church] 36 m, Puigcastell [peak] 1273 m
-- **Coll de Font de Cera** (car): Coll de Font de Cera [pass] 0 m, Turó de Can Cirera [peak] 597 m, el Pedró [peak] 325 m
+- **Coll de Font de Cera** (car): Coll de Font de Cera [pass] 0 m, Turó de Can Cirera [peak] 597 m, el Pedró [peak] 325 m, Sant Vicenç de Vallromanes [church] 644 m
 - **Argentona–Òrrius** (car): el Pujolar [peak] 1021 m, Sant Pere de Clarà [chapel] 139 m, Turó d'Aquença [peak] 281 m
 - **El Montmell** (rally): Castell de Vila-rodona [castle] 63 m, Sant Miquel [church] 18 m, Torreta de Cal Saumell [castle] 192 m, Turó de les Saleres [peak] 314 m, Església de Aiguaviva [church] 26 m, Puig de la Tiula [peak] 193 m
 - **Riudecanyes** (rally): Coll de la Teixeta [pass] 5 m, Santa Maria [church] 83 m, les Pedreres [peak] 439 m, Collet del Vicis [peak] 925 m
-- **La Mussara** (rally): Santa Maria [church] 206 m, el Coll [pass] 0 m, Puig de la Torre [peak] 274 m, la Punta [peak] 279 m, Mas dels Frares [ruins] 13 m, Sant Esteve [church] 222 m
-- **Pratdip** (rally): barraca de pedra seca 2944 [ruins] 48 m, barraca de pedra seca 2943 [ruins] 61 m, Mola de la Viuda [peak] 374 m, Coll Roig [pass] 0 m, Moleta de Fatxes [peak] 916 m, Coll de Fatxes [pass] 0 m
+- **La Mussara** (rally): Santa Maria [church] 206 m, el Coll [pass] 0 m, Puig de la Torre [peak] 274 m, Coll de la Negra [pass] 7 m, la Punta [peak] 279 m, Sant Esteve [church] 222 m
+- **Pratdip** (rally): Castell de Pratdip [castle] 359 m, Mola de la Viuda [peak] 374 m, Coll Roig [pass] 0 m, Moleta de Fatxes [peak] 916 m, Coll de Fatxes [pass] 0 m
 - **Savallà** (rally): Castell de Savallà [castle] 140 m, Sant Pere [church] 71 m, Muntanya del Muntanyès [peak] 1140 m, Castell de Conesa [castle] 89 m, Tossal del Cap de Terme [peak] 1130 m, Església parroquial de Santa Maria de Conesa [church] 107 m
 - **Querol – Les Pobles** (rally): Sant Jaume d'Esblada [church] 48 m, Castell de Querol [castle] 55 m, Santa Maria de Querol [church] 16 m, Puig d'en Rovira [peak] 316 m, Coll de Montagut [pass] 0 m, Montagut [peak] 471 m
 - **Collformic** (moto): Coll Formic [pass] 0 m, Turó de Collformic [peak] 464 m, Santa Maria Mitjancera del Brull [church] 40 m, Puig Castellar [peak] 182 m, Sant Martí del Brull [church] 13 m, Castell del Brull [castle] 70 m
@@ -14,13 +14,13 @@
 - **Coll de Sant Marçal** (moto): Ermita de Santa Fe del Montseny [chapel] 151 m, Alt de Santa Fe [pass] 0 m, les Agudes [peak] 520 m, Mirador [viewpoint] 23 m, Turó dels Ginebrons [peak] 152 m, Sant Marçal de Montseny [church] 58 m
 - **Fontlletera** (enduro): Sant Julià de Tregurà [church] 41 m, Creu de fusta [viewpoint] 24 m, Collet de la Gralla [pass] 0 m, Castell dels Moros [peak] 328 m, Puig Cerverís [peak] 443 m, Coll de Meianell [pass] 3 m
 - **Collada Verda** (enduro): Puig d'en Bullici [peak] 1218 m, Refugi Pla De Satlla [hut] 29 m, Puig Rodó [peak] 163 m, Collada Verda [pass] 0 m, Collada Petita [pass] 91 m
-- **Montgarri** (four): Tuc deth Dossau [peak] 1499 m
+- **Montgarri** (four): Tuc deth Dossau [peak] 1499 m, Mair de Diu de Montgarri [church] 284 m
 - **Varradòs** (four): Cap de Crabèra [peak] 1047 m, Refugi Cabana Moredo [hut] 89 m, Cap des Ticòs [peak] 609 m, Còth de Varradòs [pass] 0 m
 - **La Trona** (rally): El Morral [viewpoint] 167 m, la Miranda [peak] 906 m, Santa Llúcia de Sobremunt [peak] 764 m, Collet de Sant Martí [pass] 16 m, Sant Baldiri [church] 41 m
-- **La Figuera** (rally): Collet Redó [peak] 91 m, lo Guixar [peak] 575 m, Església de Sant Martí [church] 118 m, Muralla de la Figuera [castle] 137 m, Sant Pau de la Figuera [church] 130 m, Mirador de les 7 províncies [viewpoint] 102 m
-- **Costes del Garraf** (car): Santa Maria [church] 128 m, la Falconera [peak] 242 m, el Castellot [peak] 266 m, Caseta del Soldat [ruins] 16 m, Mirador La Trinitat [viewpoint] 218 m, Mirador [viewpoint] 54 m
-- **La Costa** (car): Turó de Ca l'Isidre [peak] 1128 m, Mirador [viewpoint] 130 m, Sant Esteve de la Costa [church] 118 m, Ruïnes [ruins] 30 m, Roc Blanc [peak] 135 m
-- **Viladrau** (car): Coll de Gomara [pass] 0 m, Cubells [ruins] 17 m, Coll de Ravell [pass] 35 m, Turó d'en Puig [peak] 763 m, Turó de la Brolla [peak] 1481 m
+- **La Figuera** (rally): Collet Redó [peak] 91 m, lo Guixar [peak] 575 m, Església de Sant Martí [church] 118 m, Muralla de la Figuera [castle] 137 m, Sant Pau de la Figuera [church] 130 m, Coll de la Torre [pass] 0 m
+- **Costes del Garraf** (car): Santa Maria [church] 128 m, la Falconera [peak] 242 m, el Castellot [peak] 266 m, Mirador La Trinitat [viewpoint] 218 m, Mirador [viewpoint] 54 m
+- **La Costa** (car): Turó de Ca l'Isidre [peak] 1128 m, Mirador [viewpoint] 130 m, Sant Esteve de la Costa [church] 118 m, Roc Blanc [peak] 135 m
+- **Viladrau** (car): Coll de Gomara [pass] 0 m, Cubells [ruins] 17 m, Coll de Ravell [pass] 35 m, Turó d'en Puig [peak] 763 m, Turó de la Brolla [peak] 1481 m, Sant Pere Desplà [church] 681 m
 - **Tossa – Sant Feliu** (car): Sant Vicenç [church] 200 m, Vil·la romana dels Ametllers [ruins] 105 m, Puig d'en Pela [peak] 123 m, la Dona Espenyada [peak] 282 m, Mirador [viewpoint] 3 m, Monestir benedictí Sant Feliu de Guíxols [sanctuary] 64 m
 - **Roses – Cadaqués** (car): Església de Santa Maria de Roses [church] 248 m, Castell de Bufalaranya [castle] 108 m, Mirador de Roses [viewpoint] 7 m, Puig de l'Àliga [peak] 995 m, Puig dels Bufadors [peak] 655 m, Santa Maria [church] 148 m
 - **Collada de Toses** (car): Santa Maria [church] 12 m, Castell de Sant Pere [castle] 192 m, Roca de la Creu [peak] 124 m, els Coforns [peak] 409 m, Sant Marcel de Planès [church] 75 m, Collada de Toses [pass] 0 m
@@ -38,10 +38,10 @@
 - **Coll de Santigosa** (rally): Puigsespunya [peak] 913 m, Coll de Coubet [pass] 0 m, Puig de Castelltallat [peak] 914 m, Collada de Sentigosa [pass] 0 m, Sant Miquel de la Infermeria [church] 182 m
 - **Els Àngels** (rally): Coll Redó [pass] 33 m, Olivet d'en Salgueda [viewpoint] 231 m, Puig de les Àligues [peak] 400 m, Puig d'en Batet [peak] 691 m, Mirador [viewpoint] 204 m, Santuari Mare de Déu dels Angels [sanctuary] 229 m
 - **Santa Pellaia** (rally): Puig dels Cristians [peak] 103 m, Puig d'en Carreres [peak] 121 m, Església de Santa Pellaia [church] 83 m
-- **Osor** (rally): Sant Pere d'Osor [church] 39 m, Forn de Calç [ruins] 81 m, Roca de Cercenedes [peak] 779 m, Muntanya de la Coma [peak] 1162 m, Mirador [viewpoint] 143 m, Santa Maria de Mansolí [church] 49 m
-- **Cladells** (rally): Turó del Tàvec [peak] 393 m, Roca d'en Pla [peak] 478 m
-- **Coll d'Estenalles** (moto): Sant Joan [church] 129 m, Coll d'Estenalles [pass] 0 m, la Falconera [peak] 197 m, Castell de Mura ( 978 d.C ) [castle] 100 m, Cantacorbs [peak] 92 m, Sant Antoni [church] 228 m
-- **L'Ordal** (moto): barraca [ruins] 36 m, Puig de l'Osca [peak] 1007 m, forn de calç 337 [ruins] 40 m, Port d'Ordal [pass] 0 m, el Pi de les Quatre Soques [peak] 906 m
+- **Osor** (rally): Sant Pere d'Osor [church] 39 m, Roca de Cercenedes [peak] 779 m, Muntanya de la Coma [peak] 1162 m, Mirador [viewpoint] 143 m, Mirador Salt del Mas Clavé [viewpoint] 234 m, Santa Maria de Mansolí [church] 49 m
+- **Cladells** (rally): Sant Miquel de Cladells [church] 350 m, Turó del Tàvec [peak] 393 m, Roca d'en Pla [peak] 478 m
+- **Coll d'Estenalles** (moto): Sant Joan [church] 129 m, Coll d'Estenalles [pass] 0 m, la Falconera [peak] 197 m, Castell de Mura [castle] 100 m, Cantacorbs [peak] 92 m, Sant Antoni [church] 228 m
+- **L'Ordal** (moto): Cisterna de recollida d'aigua i safareig [ruins] 140 m, Puig de l'Osca [peak] 1007 m, Port d'Ordal [pass] 0 m, el Pi de les Quatre Soques [peak] 906 m, Ermita de Sant Esteve [chapel] 681 m
 - **Port de la Bonaigua** (moto): Pont romànic [monument] 73 m, Bogarri [peak] 940 m, Refugi del Gerdar [hut] 239 m, Mare de Déu de les Ares [church] 21 m, Tuc de la Cigalera [peak] 1131 m, Port de la Bonaigua [pass] 0 m
 - **Coll de la Creueta** (moto): Santa Maria [church] 68 m, Mirador Josep Orriols Coch [viewpoint] 102 m, Pedró de les Rates [peak] 102 m, Mirador [viewpoint] 10 m, Pleta Roja [peak] 600 m, Coll de la Creueta [pass] 0 m
 - **Santa Fe d'Organyà** (enduro): Santa Maria [church] 96 m, Serrat de la Creu de Bast [peak] 45 m, Puig d'Espies [peak] 126 m, Collet dels Prats [pass] 120 m, Santa Fe [church] 180 m, Mirador de Santa Fe [viewpoint] 187 m
@@ -55,7 +55,7 @@
 - **Certascan** (four): Sant Simó de Tavascan [church] 7 m, Castell de Tavascan [castle] 113 m, Mirador del Castell de Tavascan [viewpoint] 126 m, Presa de Montalto [lake] 45 m, Pic de Llurri [peak] 1115 m, Cap de Canalets [peak] 1442 m
 - **Cabó** (four): Santa Maria [church] 96 m, Santa Fe [peak] 783 m, Dolmen de Cal Llauna [ruins] 17 m, Dolmen de Colomera [ruins] 37 m, Tossal de Pomajor [peak] 130 m, Sant Serni [church] 13 m
 - **Boumort** (four): Castell d'Hortoneda [castle] 101 m, Santa Maria d'Hortoneda [church] 110 m, Serrat de Fosols [peak] 70 m, Collada de Pueres [pass] 57 m, la Cogulla [peak] 213 m, Coll de Llívia [pass] 0 m
-- **Coma d'Auran** (four): Tuc dera Coma d'Auran [peak] 636 m, Tuc de Sanèla [peak] 390 m, Mirador [viewpoint] 72 m
-- **Bassegoda** (four): Pic dels Moros [peak] 301 m, la Calma [peak] 897 m
-- **Carretera dels Moros** (four): Turó d'en Manel [peak] 151 m, barraca de pedra seca 15531 [ruins] 60 m, Turó de Mas de Gínjol [peak] 143 m, Coll de la Sivina [pass] 4 m, barraca de pedra seca 5924 [ruins] 16 m
-- **L'Embarcador** (four): Masia Sampons [ruins] 243 m, Santa Maria [church] 169 m, Serrat del Villaró [peak] 1068 m
+- **Coma d'Auran** (four): Tuc dera Coma d'Auran [peak] 636 m, Tuc de Sanèla [peak] 390 m, Mirador [viewpoint] 72 m, Sant Feliu [church] 457 m
+- **Bassegoda** (four): Pic dels Moros [peak] 301 m, la Calma [peak] 897 m, Sant Miquel de Monteia [church] 374 m
+- **Carretera dels Moros** (four): Turó d'en Manel [peak] 151 m, Turó de Mas de Gínjol [peak] 143 m, Coll de la Sivina [pass] 4 m, Església de Sant Salvador [church] 463 m
+- **L'Embarcador** (four): Santa Maria [church] 169 m, Serrat del Villaró [peak] 1068 m
