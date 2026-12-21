@@ -263,6 +263,7 @@ function createTerrain(){
   tilt=.71;z=1;manual=false;locked=true;zoomDrive=1;fixedTilt=refTilt();center=null;request(true)
  }
  let gpu,texture=null,textureKey,textureTicket=0
+ let modelFor=null,modelFine=null,sightBoxes=[]
  let origin=[0,0,0],cx,cy,inv=0,cos=1,vertical=1,driving=false,visual=0,locked=true
  let fixedTilt=.305,zoomDrive=1,lastProfile=0
  let wide=false,horizon=.35
@@ -291,6 +292,7 @@ function createTerrain(){
    gpu=null;$('scene').dataset.engine='raster';request(true)
   }
   try{gpu=landscape(ground,H,light,lost,{on:()=>!!fine,height,light:lightAt})}catch{lost()}
+  modelFor=null
   $('scene').dataset.engine=gpu?'mesh':'raster'
  }
  function skin(){
@@ -443,7 +445,7 @@ function createTerrain(){
  }
  // A small local atlas of sunlit Mediterranean pines, firs, oak and scrub.
  // Generate the silhouettes once. Foliage instances are anchored to the map.
- const crowns=[],forestCells=new Map(),routeCells=new Set()
+ const crowns=[],forestCells=new Map(),routeCells=new Set(),dropCells=new Set()
  const keyFor=(x,y)=>(x+1024)*65536+y
  function randomizer(seed){
   return ()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
@@ -654,7 +656,7 @@ function createTerrain(){
    const m=((u|0)+(v|0)*2048)*4,green=data[m+1]-data[m],grass=green<36
    const meadow=green>=10&&data[m+1]-data[m+2]>16
    if(data[m+2]>data[m+1]+6||green<0&&!meadow&&data[m+1]-data[m+2]<38||grass&&r()>(meadow?(green>=16?.49:.168):.025))continue
-   if(routeCells.has(keyFor(Math.floor(x*6),Math.floor(y*6))))continue
+   if(routeCells.has(keyFor(Math.floor(x*6),Math.floor(y*6)))||dropCells.has(keyFor(Math.floor(x*6),Math.floor(y*6))))continue
    if(clearings.some(c=>Math.abs(c[0]-x)<.55&&Math.abs(c[1]-y)<.55&&Math.hypot(c[0]-x,c[1]-y)*unit<c[2]))continue
    const e=height(x,y)
    if(e<2||e>2270)continue
@@ -692,6 +694,7 @@ function createTerrain(){
   for(let j=cut;j<trees.length;j++){
    const [x,y,s,o,k,dep]=trees[j]
    while(job<sightJobs.length&&sightJobs[job].depth>dep){ink.globalAlpha=1;sightJobs[job++].draw()}
+   if(sightBoxes.length&&sightBoxes.some(b=>dep>b.depth-b.clear&&x>b.x0-s*.3&&x<b.x1+s*.3&&y-s*.5>b.y0&&y-s*.9<b.y1))continue
    ink.globalAlpha=o
    if(s>18){
     ink.drawImage(shadeTree(),x-.49*s,y-.148*s,1.415*s,.37*s)
@@ -745,7 +748,7 @@ function createTerrain(){
  const sat=x=>Math.max(0,Math.min(1,x))
  let spine=[]
  function buildRoad(){
-  spine=[];forestCells.clear();routeCells.clear()
+  spine=[];forestCells.clear();routeCells.clear();dropCells.clear()
   if(!ride.length)return
   const samples=[]
   for(let i=0;i<ride.length;i++){
@@ -773,6 +776,9 @@ function createTerrain(){
    const m=i===samples.length-2?(.5*(a.len+Math.floor((a.len-.00001)/6)*6)):Math.min(i*3,a.len)
    spine.push({p,m,nx:-y/l/unit,ny:x/l/unit})
   }
+  // Keep the first metres of a drop free of trees, so that the drop can be seen.
+  if(routeDrops().length)for(const t of spine)for(const side of [-1,1])if(dropAt(t.m,side))
+   for(const d of [9,15,21,27])dropCells.add(keyFor(Math.floor((t.p[0]+t.nx*d*side)*6),Math.floor((t.p[1]+t.ny*d*side)*6)))
   for(let i=0;i<spine.length;i++){
    const b=spine[Math.max(0,i-6)],f=spine[Math.min(spine.length-1,i+6)]
    const bend=(b.nx*f.ny-b.ny*f.nx)*unit*unit
@@ -1070,11 +1076,16 @@ function createTerrain(){
   if(routeDrops().length)for(const [p,q] of sorted)for(const side of [-1,1]){
    const lvl=dropAt(p.m,side)
    if(!lvl||!dropAt(q.m,side))continue
-   const e=side*(half+(trail?.45:1.62)),k=p.k,band=side*(lvl>1?2.6:1.8)
+   const e=side*(half+(trail?.45:1.62)),k=p.k,band=side*Math.min(14,3+dropDepth(p.m,side)*.12)
    const g=[offset(p,e),offset(q,e),offset(q,e+band),offset(p,e+band)]
    const fill=ink.createLinearGradient(g[0][0],g[0][1],g[3][0],g[3][1])
-   fill.addColorStop(0,lvl>1?'#ff2d2d5e':'#ff6a2d48');fill.addColorStop(1,'#ff2d2d00')
+   fill.addColorStop(0,lvl>1?'#05080cb8':'#05080c8c');fill.addColorStop(.55,lvl>1?'#05080c55':'#05080c38');fill.addColorStop(1,'#05080c00')
    facet(...g,fill)
+   // Loose stones on the lip of the drop, close to the camera.
+   if(k>1.3&&!perf.lite&&p.i%2===0){
+    const r=.7+.6*Math.abs(Math.sin(p.i*1.7)),st=offset(p,e+side*(.5+r),.15),z=Math.max(1.2,k*.34*r)
+    ink.fillStyle=(p.i>>1)%3?'#7a7466':'#5f5a50';ink.beginPath();ink.ellipse(st[0],st[1],z*1.25,z*.72,Math.sin(p.i)*.6,0,6.29);ink.fill()
+   }
    const inner=e-side*.42
    facet(offset(p,inner,.12),offset(q,inner,.12),offset(q,e,.12),offset(p,e,.12),(p.i>>1)%2?'#f6f3ea':'#e0262b')
    if(p.i%4===0&&k>1.05){
@@ -1095,7 +1106,7 @@ function createTerrain(){
 
  // ---- Llocs singulars i barrancs de cada tram (landmarks.js, ravines.js) ----
  // Maquetes i etiquetes dels llocs amagades fins que estiguin ben acabades.
- const SHOW_SIGHTS=false
+ const SHOW_SIGHTS=true
  let dropsFor=null,drops=[],sightsFor=null,sightList=[],chipText='',chipSeen=-1,labelFont='',sightJobs=[],sightTags=[]
  function routeDrops(){
   if(dropsFor===a)return drops
@@ -1103,6 +1114,11 @@ function createTerrain(){
   const list=r&&r.ref!=='GPX'&&(typeof ravines!=='undefined'&&ravines[r.name])||[]
   drops=list.map(q=>rev?{s:-q.s,a:(1-q.b)*a.len,b:(1-q.a)*a.len,k:q.k,d:q.d}:{s:q.s,a:q.a*a.len,b:q.b*a.len,k:q.k,d:q.d}).sort((p,q)=>p.a-q.a)
   return drops
+ }
+ function dropDepth(m,side){
+  let d=0
+  for(const q of routeDrops()){if(q.a>m+3)break;if(q.s===side&&m>=q.a-3&&m<=q.b+3)d=Math.max(d,q.d)}
+  return d
  }
  function dropAt(m,side){
   let k=0
@@ -1148,97 +1164,60 @@ function createTerrain(){
   if(y<h){g.strokeStyle='#0d1219aa';g.lineWidth=1;g.beginPath();g.moveTo(x,top+H);g.lineTo(x,y+6);g.stroke()}
   g.restore()
  }
- // Models in metres: footprint rings around the landmark, oriented east-west.
- function shapes(t){
-  const box=(x0,y0,x1,y1,z0,z1,c,roof)=>({ring:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z0,z1,c,roof})
-  const oct=(cx,cy,R,z0,z1,c,roof)=>({ring:Array.from({length:8},(_,i)=>[cx+R*Math.cos(i*.785+.39),cy+R*Math.sin(i*.785+.39)]),z0,z1,c,roof})
-  const stone='#dccdb0',ochre='#e2c597',roof='#b0603f'
-  if(t==='church')return [box(-11,-5,9,5,0,9,stone,['gable',4.5,roof]),box(-16,-3,-11,3,0,7,stone,['gable',3,roof]),box(9,-3.2,15.4,3.2,0,23,ochre,['pyramid',5,roof])]
-  if(t==='sanctuary')return [box(-16,-7,12,7,0,12,stone,['gable',5.5,roof]),box(12,-4,20,4,0,30,ochre,['pyramid',6,roof]),box(-14,7,6,19,0,10,'#d9ccb0',['gable',4,roof])]
-  if(t==='chapel')return [box(-6,-3.5,6,3.5,0,6,'#ded3bb',['gable',3,roof]),box(5.4,-2.4,6.4,2.4,0,10.5,'#ded3bb',['flat'])]
-  if(t==='castle')return [box(-14,-14,14,-11,0,9,stone,['crenel']),box(-14,11,14,14,0,9,stone,['crenel']),box(-14,-11,-11,11,0,9,stone,['crenel']),box(11,-11,14,11,0,9,stone,['crenel']),oct(0,0,6.5,0,22,ochre,['crenel']),oct(13,13,3.6,0,13,stone,['crenel']),oct(-13,-13,3.6,0,13,stone,['crenel'])]
-  if(t==='ruins')return [box(-8,-6,8,-4.5,0,4.5,'#b7a588',['flat']),box(-8,-4.5,-6.5,5,0,6.5,'#b7a588',['flat']),box(3,3.5,8,5,0,3,'#b7a588',['flat'])]
-  if(t==='hut')return [box(-5,-3.5,5,3.5,0,3.2,'#cfc6b3',['gable',2.6,'#c0392b'])]
-  if(t==='peak')return [box(-1.6,-1.6,1.6,1.6,0,1.6,'#9a9488',['flat']),box(-.18,-.18,.18,.18,1.6,6.2,'#3b3f45',['flat']),box(-1.3,-.15,1.3,.15,4.6,5,'#3b3f45',['flat'])]
-  if(t==='pass'||t==='viewpoint')return [box(-.12,-.12,.12,.12,0,2.4,'#4a4f57',['flat']),box(-1.1,-.06,1.1,.06,2.1,2.9,t==='pass'?'#f4f1e8':'#ffd137',['flat'])]
-  return []
+ // Landmark solids go to the GPU once per route (and again when the fine relief arrives).
+ function syncModels(list){
+  if(!gpu?.models)return
+  if(modelFor===a&&modelFine===!!fine)return
+  modelFor=a;modelFine=!!fine
+  try{const data=list.length?sightModels(list,{xy,height,unit}):null;gpu.models(data)}catch(e){console.warn(e);gpu.models(null)}
+  request()
  }
  function sights(){
-  sightJobs=[];sightTags=[]
+  sightJobs=[];sightTags=[];sightBoxes=[]
   const list=routeSights()
-  if(!list.length||!driving)return
-  const car=roadPose(visual).p,eye=car[2]+38,shown=[]
-  const sun=[-.62,.48,.62]
+  syncModels(list)
+  if(!list.length||!driving||!gpu)return
+  const car=roadPose(visual).p,shown=[]
+  // The camera's own position, so a label shows only when its model is in sight.
+  const ve=inv>0?1/(inv*(cos+tilt*tilt/cos)):0
+  const eye=[origin[0]+S*ve/unit,origin[1]+C*ve/unit,origin[2]+ve*tilt/vertical]
   for(const q of list){
    const dx=(q.x-car[0])*unit,dy=(q.y-car[1])*unit,dist=Math.hypot(dx,dy)
    if(dist>(q.t==='peak'||q.t==='lake'?4200:2600))continue
    const e=height(q.x,q.y),[u,v,d]=project([q.x,q.y,e])
    if(d<.3||u<-200||u>w+200||v< -120||v>h+120)continue
    // Hidden behind a ridge between the car and the landmark?
-   let hidden=false
-   for(let i=1;i<14&&!hidden;i++){
-    const f=i/14,x=car[0]+(q.x-car[0])*f,y=car[1]+(q.y-car[1])*f
-    if(height(x,y)>eye+(e+12-eye)*f+3)hidden=true
+   const built=['church','chapel','sanctuary','castle','hut','ruins'].includes(q.t)
+   const aim=e+(built?(q.t==='church'||q.t==='sanctuary'?14:6):2)
+   let hidden=!ve
+   for(let i=2;i<30&&!hidden;i++){
+    const f=i/30,x=eye[0]+(q.x-eye[0])*f,y=eye[1]+(q.y-eye[1])*f
+    if(height(x,y)>eye[2]+(aim-eye[2])*f+1.5)hidden=true
    }
    if(hidden)continue
-   q.e??=null
-   const parts=dist<1800?shapes(q.t):[],faces=[]
-   for(const part of parts){
-    const ring=part.ring.map(([mx,my])=>[q.x+mx/unit,q.y-my/unit])
-    const base=ring.map(([x,y])=>project([x,y,e-2+part.z0]))
-    const top=ring.map(([x,y])=>project([x,y,e+part.z1]))
-    if(base.some(p=>p[2]<.2))continue
-    const col=hex(part.c)
-    for(let i=0;i<ring.length;i++){
-     const j=(i+1)%ring.length,A=base[i],B=base[j]
-     if((B[0]-A[0])*(top[i][1]-A[1])-(B[1]-A[1])*(top[i][0]-A[0])>0)continue
-     const ex=part.ring[j][0]-part.ring[i][0],ey=part.ring[j][1]-part.ring[i][1],l=Math.hypot(ex,ey)||1
-     const lit=.52+.5*Math.max(0,(ey*sun[0]-ex*sun[1])/l)
-     faces.push([(A[2]+B[2])/2,[A,B,top[j],top[i]],tint(col,lit)])
+      const R=q.o?q.o[1]/2+3:built?14:3,top=q.top??(built?12:3)
+   // Screen box of the model: trees standing behind it are not drawn over it.
+   if(built){
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
+    for(const [ox,oy] of [[-R,-R],[R,-R],[R,R],[-R,R]])for(const z of [e-2,e+top]){
+     const [px,py,pd]=project([q.x+ox/unit,q.y+oy/unit,z]);if(pd<.2)continue
+     x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)
     }
-    const [kind,rise,rc]=part.roof
-    const cx=part.ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=part.ring.reduce((s,p)=>s+p[1],0)/ring.length
-    if(kind==='pyramid'){
-     const apex=project([q.x+cx/unit,q.y-cy/unit,e+part.z1+rise])
-     for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length;faces.push([(top[i][2]+top[j][2])/2-.001,[top[i],top[j],apex],tint(hex(rc),.62+.38*((i%2)?.3:1))])}
-    }else if(kind==='gable'){
-     const [p0,p1,p2,p3]=part.ring,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
-     const long=Math.abs(p1[0]-p0[0])>=Math.abs(p2[1]-p1[1])
-     const r1=long?mid(p0,p3):mid(p0,p1),r2=long?mid(p1,p2):mid(p3,p2)
-     const R=[r1,r2].map(([mx,my])=>project([q.x+mx/unit,q.y-my/unit,e+part.z1+rise]))
-     const T=top
-     const slopes=long?[[T[0],T[1],R[1],R[0]],[T[3],T[2],R[1],R[0]]]:[[T[0],T[3],R[1],R[0]],[T[1],T[2],R[1],R[0]]]
-     slopes.forEach((f,i)=>faces.push([(f[0][2]+f[1][2])/2-.002,f,tint(hex(rc),i?.62:.95)]))
-    }else{
-     faces.push([Math.min(...top.map(p=>p[2]))-.003,top,tint(col,.9)])
-     if(kind==='crenel'&&dist<900)for(let i=0;i<ring.length;i++){
-      const t1=top[i],t2=top[(i+1)%ring.length],k=scale/Math.max(.2,t1[2])
-      for(let s=.15;s<.95;s+=.3)faces.push([t1[2]-.004,[[t1[0]+(t2[0]-t1[0])*s,t1[1]+(t2[1]-t1[1])*s],[t1[0]+(t2[0]-t1[0])*(s+.15),t1[1]+(t2[1]-t1[1])*(s+.15)],[t1[0]+(t2[0]-t1[0])*(s+.15),t1[1]+(t2[1]-t1[1])*(s+.15)-k*1.1],[t1[0]+(t2[0]-t1[0])*s,t1[1]+(t2[1]-t1[1])*s-k*1.1]],tint(col,.8)])
-     }
-    }
+    if(x1>x0)sightBoxes.push({x0,x1,y0,y1,depth:-(S*(q.x-origin[0])+C*(q.y-origin[1]))*unit,clear:dist<600?110:20})
    }
-   faces.sort((p,q)=>q[0]-p[0])
-   const fade=Math.max(.15,Math.min(1,(2600-dist)/900))
-   const depth=-(S*(q.x-origin[0])+C*(q.y-origin[1]))*unit
-   if(parts.length)sightJobs.push({depth,draw(){
-    ink.save();ink.globalAlpha=fade
-    const k=scale/d;ink.fillStyle='#06121c38';ink.beginPath();ink.ellipse(u+k*3,v+k*1.2,k*17,k*6,0,0,6.29);ink.fill()
-    for(const [,pts,c] of faces){ink.beginPath();for(const p of pts)ink.lineTo(p[0],p[1]);ink.closePath();ink.fillStyle=c;ink.fill();ink.strokeStyle='#2b241c30';ink.lineWidth=.6;ink.stroke()}
-    ink.restore()
-   }})
-   const crest=parts.length?Math.max(...parts.map(p=>p.z1+(p.roof[1]>0?p.roof[1]:0))):0
-   const [lx,ly]=project([q.x,q.y,e+crest+4])
-   shown.push({q,x:lx,y:ly-6,dist,fade})
+   if(dist>(built?900:2200))continue
+   const [lx,ly]=project([q.x,q.y,e+top+5])
+   shown.push({q,x:lx,y:ly-6,dist,fade:Math.max(.82,Math.min(1,(2600-dist)/900))})
   }
   shown.sort((p,q)=>p.dist-q.dist)
-  sightJobs.sort((p,q)=>q.depth-p.depth)
-  sightTags=shown.slice(0,small()?2:3)
+  sightTags=shown.slice(0,small()?1:2)
  }
  function sightLabels(){
   const placed=[]
   for(const s of sightTags){
    if(placed.some(p=>Math.abs(p[0]-s.x)<150&&Math.abs(p[1]-s.y)<26))continue
-   placed.push([s.x,s.y]);tag(ink,s.x,Math.max(30,s.y),s.q,Math.min(1,s.fade*1.15),s.dist<900)
+   if(s.y<(small()?118:84)||s.x<20||s.x>w-80)continue
+   placed.push([s.x,s.y]);tag(ink,s.x,s.y,s.q,Math.min(1,s.fade*1.15),s.dist<900)
   }
  }
  const hexCache=new Map()

@@ -114,8 +114,9 @@ function landscape(canvas,H,light,onLoss,field){
   for(let col=0;col<n;col++)idx.push(row*n+col,(row+1)*n+col)
   if(row!==n-2)idx.push((row+2)*n-1)
  }
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW)
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ const indexBuffer=gl.createBuffer(),terrainBuffer=gl.createBuffer()
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW)
+ gl.bindBuffer(gl.ARRAY_BUFFER,terrainBuffer)
  const att=gl.getAttribLocation(program,'geo');gl.enableVertexAttribArray(att);gl.vertexAttribPointer(att,4,gl.FLOAT,false,0,0)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
  let xc=0,yc=0,step=0,skin
@@ -158,9 +159,80 @@ function landscape(canvas,H,light,onLoss,field){
   }
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW)
  }
+ // Landmark models: lit solids in the same frame, depth-tested against the relief.
+ const solid=gl.createProgram()
+ for(const [type,text] of [[gl.VERTEX_SHADER,`
+  precision highp float;
+  attribute vec3 pos,normal,color;
+  attribute float mat;
+  uniform vec3 centre;
+  uniform vec4 axes,projection,clipper;
+  varying vec3 col,nrm,wp;
+  varying float range,mt;
+  void main(){
+   vec2 v=(pos.xy-centre.xy)*57.15;
+   vec2 p=vec2(dot(v,axes.xy),dot(v,vec2(-axes.y,axes.x)));
+   float z=pos.z-centre.z;
+   range=-p.y*axes.w-z*projection.w;
+   float d=1.+range*projection.z;
+   float depth=projection.z>0.?d-.20:range*.000023;
+   gl_Position=vec4(p.x*clipper.x+clipper.z*d,(z*projection.y-p.y*axes.z)*clipper.y+clipper.w*d,depth,d);
+   col=color;nrm=normal;mt=mat;wp=vec3(pos.xy*57.15,pos.z);
+  }`],[gl.FRAGMENT_SHADER,`
+  precision highp float;
+  uniform float horizon;
+  varying vec3 col,nrm,wp;
+  varying float range,mt;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  void main(){
+   vec3 n=normalize(nrm);
+   vec3 base=col;
+   float detail=1.-smoothstep(140.,420.,range);
+   vec2 along=normalize(vec2(-n.y,n.x)+vec2(1e-4,0.));
+   if(mt>.5&&mt<1.5&&abs(n.z)<.6){
+    // Rubble masonry: courses with staggered joints and a little colour per stone.
+    float row=floor(wp.z/.58),u=dot(wp.xy,along)/(1.+.5*hash(vec2(row,3.)))+row*.37;
+    float joint=max(1.-smoothstep(.0,.07,fract(wp.z/.58)),1.-smoothstep(.0,.05,fract(u)));
+    base*=mix(1.,(.88+.17*hash(vec2(row,floor(u))))*(1.-.17*joint),detail);
+   }else if(mt>1.5&&mt<2.5){
+    // Arab tiles: channels down the slope, overlapping rows.
+    vec2 down=normalize(n.xy+vec2(1e-4,0.)),across=vec2(-down.y,down.x);
+    float c=dot(wp.xy,across)/.3,r=dot(wp.xy,down)/.42;
+    float tile=.84+.16*sin(fract(c)*6.2832)-.14*(1.-smoothstep(.0,.12,fract(r)));
+    base*=mix(1.,tile*(.92+.14*hash(vec2(floor(c),floor(r)))),detail);
+   }else if(mt>3.5){
+    base*=mix(1.,.86+.14*smoothstep(.1,.5,fract(wp.z/.18)),detail);
+   }
+   // Same northwest sun as the relief, sky light from above, warm bounce from the ground.
+   float sun=max(0.,dot(n,normalize(vec3(-.656,-.547,.52))));
+   float sky=.5+.5*n.z;
+   vec3 c=base*(vec3(.64,.66,.70)*(.72+.28*sky)+vec3(1.,.93,.80)*sun*.52+vec3(.12,.10,.07)*(1.-sky)+.07);
+   float distance=max(0.,range);
+   float mist=1.-exp(-distance*mix(.000028,.00081,horizon));
+   vec3 fog=mix(vec3(.30,.49,.611),vec3(.938,.886,.79),smoothstep(.33,1.,mist));
+   gl_FragColor=vec4(mix(c,fog,mist),1.);
+  }`]]){
+  const sh=gl.createShader(type);gl.shaderSource(sh,text);gl.compileShader(sh)
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+  gl.attachShader(solid,sh);gl.deleteShader(sh)
+ }
+ gl.linkProgram(solid)
+ if(!gl.getProgramParameter(solid,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(solid))
+ const su=Object.fromEntries(['centre','axes','projection','clipper','horizon'].map(k=>[k,gl.getUniformLocation(solid,k)]))
+ const sa=['pos','normal','color','mat'].map(k=>gl.getAttribLocation(solid,k))
+ const solidBuffer=gl.createBuffer()
+ let solidCount=0
+ function models(data){
+  gl.bindBuffer(gl.ARRAY_BUFFER,solidBuffer)
+  gl.bufferData(gl.ARRAY_BUFFER,data&&data.length?data:new Float32Array(10),gl.STATIC_DRAW)
+  solidCount=data?data.length/10:0
+  gl.bindBuffer(gl.ARRAY_BUFFER,terrainBuffer)
+ }
  canvas.addEventListener('webglcontextlost',onLoss,{once:true})
- return {reset(){step=0},draw(v,surface){
+ return {reset(){step=0},models,draw(v,surface){
   const {w,h,cx,cy,origin:o,C,S,scale,tilt,vertical,inv,cos,pixel}=v
+  gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,terrainBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer)
+  gl.enableVertexAttribArray(att);gl.vertexAttribPointer(att,4,gl.FLOAT,false,0,0)
   if(skin!==surface){
    skin=surface
    if(skin){
@@ -183,5 +255,18 @@ function landscape(canvas,H,light,onLoss,field){
   gl.uniform1f(u.horizon,inv?1:0)
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.drawElements(gl.TRIANGLE_STRIP,idx.length,gl.UNSIGNED_SHORT,0)
+  if(solidCount){
+   gl.useProgram(solid)
+   gl.uniform3f(su.centre,...o);gl.uniform4f(su.axes,C,-S,tilt,cos)
+   gl.uniform4f(su.projection,0,vertical,inv,vertical*tilt/cos)
+   gl.uniform4f(su.clipper,2*scale/w,2*scale/h,2*cx/w-1,1-2*cy/h)
+   gl.uniform1f(su.horizon,inv?1:0)
+   gl.disableVertexAttribArray(att)
+   gl.bindBuffer(gl.ARRAY_BUFFER,solidBuffer)
+   sa.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,i<3?3:1,gl.FLOAT,false,40,i*12)})
+   gl.drawArrays(gl.TRIANGLES,0,solidCount)
+   sa.forEach(a=>gl.disableVertexAttribArray(a))
+   gl.bindBuffer(gl.ARRAY_BUFFER,terrainBuffer)
+  }
  }}
 }

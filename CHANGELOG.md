@@ -3,6 +3,13 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.8.0
+- Maquetes 3D noves dels llocs singulars, dibuixades a la GPU amb el relleu: el terreny les amaga quan queden darrere d'un turó i els arbres de darrere ja no hi passen per sobre.
+- Forma i orientació reals de cada edifici, de la planta d'OpenStreetMap (116 dels 310 llocs). Esglésies amb nau, absis a l'est, campanar amb finestres geminades i teulada de teula àrab (de pissarra per sobre dels 1.000 m). Ermites amb espadanya. Castells amb muralla que segueix el contorn real, torres, merlets i torre de l'homenatge; les ruïnes, amb murs trencats. També refugis, vèrtexs geodèsics als cims i miradors.
+- Paret de pedra i teules amb textura, i la mateixa llum i boira que el terreny.
+- L'etiqueta d'un lloc només surt quan la maqueta es veu des de la càmera, i no tapa els botons.
+- Barrancs: ombra cap al buit en lloc de la franja vermella, pedres a la vora i sense arbres als primers metres, perquè es vegi la caiguda.
+
 ## v0.7.1
 - Llocs singulars (esglésies, castells…) amagats del 3D i del mapa fins que les maquetes estiguin ben acabades. Els avisos de barrancs es mantenen.
 
