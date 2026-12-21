@@ -189,8 +189,8 @@ function openShare(appOnly = false) {
  if (link && (!embedded || appOnly)) html += option('sendLink', 'M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12m-4-8 4-4 4 4', navigator.share ? 'Envia l’enllaç' : 'Copia l’enllaç', 'WhatsApp, Telegram, correu…')
  if (!appOnly) html += option('getGPX', 'M4 15v5h16v-5M12 4v11m-5-5 5 5 5-5', 'Descarrega el GPX', 'Per a Garmin, OsmAnd, Wikiloc o per passar-lo a un amic')
  if (canWorkOffline) html += option('saveOffline', 'M5 12a7 7 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', 'Desa per anar sense cobertura', 'Mapes locals, relleu i veus (uns 25 MB). Ideal per a pistes i enduro')
- if (installEvent) html += option('installApp', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
- else if (!embedded && !matchMedia('(display-mode: standalone)').matches) html += '<p class="note">Per instal·lar-la al mòbil: a Safari, Comparteix › «Afegeix a la pantalla d’inici»; a Chrome, menú ⋮ › «Instal·la l’aplicació».</p>'
+ if (!installed()) html += option('installGuide', 'M12 3v12m-5-5 5 5 5-5M5 21h14', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
+ if (false) html += option('installApp', 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01', 'Instal·la l’app', 'Icona a la pantalla d’inici i pantalla completa')
  html += '<div class="offlineBar" id="offlineBar" hidden><i></i></div><small id="shareNote" role="status"></small></div>'
  modal(appOnly ? 'Comparteix i instal·la' : 'Comparteix el tram', html)
  const note = t => { if ($('shareNote')) $('shareNote').textContent = t }
@@ -203,6 +203,7 @@ function openShare(appOnly = false) {
  }
  if ($('getGPX')) $('getGPX').onclick = () => downloadGPX(note)
  if ($('saveOffline')) $('saveOffline').onclick = () => saveOffline($('saveOffline'), note)
+ if ($('installGuide')) $('installGuide').onclick = () => openInstall()
  if ($('installApp')) $('installApp').onclick = async () => {
   try { installEvent.prompt(); await installEvent.userChoice } catch {}
   installEvent = null; $('installApp').remove()
@@ -243,3 +244,78 @@ restoreGPX()
 if (!$('garage').hidden) showCategory(browseMode)
 applyHash()
 addEventListener('hashchange', applyHash)
+
+// ---------- Instal·lació guiada (V30) ----------
+// Android/Chrome: instal·lació d'un toc. iPhone: guia segons el navegador.
+const ua = navigator.userAgent
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+const isAndroid = /Android/.test(ua)
+const otherIOSBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat/.test(ua)
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+const appLink = () => embedded && LIVE_URL ? LIVE_URL : (location.origin + location.pathname).replace(/index\.html$/, '')
+const step = (n, html) => '<li><b>' + n + '</b><span>' + html + '</span></li>'
+const shareGlyph = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-8 4-4 4 4M6 11H5v9h14v-9h-1"/></svg>'
+function openInstall() {
+ if (mode === 'play') pause()
+ let html = ''
+ if (embedded) {
+  html = '<p class="sub">Aquí dins de Claude no es pot instal·lar. Obre l’adreça de l’app al navegador del mòbil:</p><span class="shareLink" id="installLink"></span><div class="shareBox"><button id="copyInstall" class="primary">Copia l’enllaç</button></div>' + (LIVE_URL ? '<p><a href="' + LIVE_URL + '" target="_blank" rel="noopener">Obre RAL·LIURE ↗</a></p>' : '')
+ } else if (installed()) {
+  html = '<p class="sub">RAL·LIURE ja està instal·lada en aquest mòbil. 👍</p>'
+ } else if (installEvent) {
+  html = '<p class="sub">Un toc i tindràs RAL·LIURE a la pantalla d’inici, amb pantalla completa i sense barra del navegador.</p><div class="shareBox"><button id="installNow" class="primary">Instal·la RAL·LIURE</button></div>'
+ } else if (otherIOSBrowser) {
+  html = '<p class="sub">Al iPhone només Safari instal·la apps web de manera fiable. Obre aquest enllaç a <b>Safari</b>:</p><span class="shareLink" id="installLink"></span><div class="shareBox"><button id="copyInstall" class="primary">Copia l’enllaç</button></div><ol class="steps">' +
+   step(1, 'Obre <b>Safari</b> i enganxa l’enllaç a la barra d’adreces.') + step(2, 'Segueix els passos que et sortiran allà.') + '</ol>'
+ } else if (isIOS) {
+  html = '<p class="sub">Al iPhone s’instal·la des del menú de Safari:</p><ol class="steps">' +
+   step(1, 'Toca el botó ' + shareGlyph + ' <b>Compartir</b> de la barra de Safari (a baix). Si no el veus, toca <b>···</b> a baix a la dreta i després <b>Compartir</b>.') +
+   step(2, 'Llisca cap avall a la llista i toca <b>Afegeix a la pantalla d’inici</b> (o <b>Añadir a pantalla de inicio</b>).') +
+   step(3, 'Toca <b>Afegeix</b>. Ja tindràs la icona de RAL·LIURE.') +
+   '</ol><p class="note">Si l’has obert des de WhatsApp, Instagram o una altra app, primer toca la icona de Safari o «Obre a Safari».</p>'
+ } else if (isAndroid) {
+  html = '<p class="sub">A Android s’instal·la des del menú del navegador:</p><ol class="steps">' +
+   step(1, 'Obre l’app a <b>Chrome</b> (si ets dins de WhatsApp, toca ⋮ → «Obre a Chrome»).') +
+   step(2, 'Toca <b>⋮</b> a dalt a la dreta.') +
+   step(3, 'Toca <b>Instal·la l’aplicació</b> o <b>Afegeix a la pantalla d’inici</b>.') + '</ol>'
+ } else {
+  html = '<p class="sub">Obre aquest enllaç al mòbil per instal·lar RAL·LIURE:</p><span class="shareLink" id="installLink"></span><div class="shareBox"><button id="copyInstall" class="primary">Copia l’enllaç</button></div><p class="note">A l’ordinador, Chrome i Edge mostren una icona d’instal·lar a la barra d’adreces.</p>'
+ }
+ html += '<small id="installNote" role="status"></small>'
+ modal('Instal·la l’app', html)
+ const note = t => { if ($('installNote')) $('installNote').textContent = t }
+ if ($('installLink')) $('installLink').textContent = appLink()
+ if ($('copyInstall')) $('copyInstall').onclick = async () => {
+  try { await navigator.clipboard.writeText(appLink()); note('Enllaç copiat') } catch { note('Mantén premut l’enllaç per copiar-lo') }
+ }
+ if ($('installNow')) $('installNow').onclick = async () => {
+  try { installEvent.prompt(); const c = await installEvent.userChoice; note(c?.outcome === 'accepted' ? 'Instal·lant…' : 'Instal·lació cancel·lada') } catch {}
+  installEvent = null; refreshInstall()
+ }
+}
+// Botó a la pantalla d'inici: «Instal·la» (fins que estigui instal·lada) o la icona de compartir.
+const installBtn = document.createElement('button')
+installBtn.id = 'installApp2'; installBtn.type = 'button'
+installBtn.innerHTML = icon('M12 3v12m-5-5 5 5 5-5M5 21h14') + '<span>Instal·la</span>'
+installBtn.onclick = openInstall
+shareApp.before(installBtn)
+function refreshInstall() {
+ const done = installed()
+ installBtn.hidden = done
+ document.body.classList.toggle('appInstalled', done)
+}
+refreshInstall()
+addEventListener('beforeinstallprompt', () => setTimeout(refreshInstall))
+addEventListener('appinstalled', () => { installEvent = null; refreshInstall(); status('RAL·LIURE instal·lada') })
+// Avís a baix, el primer cop, només al mòbil i fins que es tanqui.
+let bannerOff = false
+try { bannerOff = localStorage.getItem('ralliure-install-banner') === 'off' } catch {}
+if (!installed() && !bannerOff && matchMedia('(pointer: coarse)').matches) {
+ const bar = document.createElement('div')
+ bar.id = 'installBanner'
+ bar.innerHTML = '<img src="icona-192.png" alt="" width="40" height="40"><span><b>Instal·la RAL·LIURE</b><small>A la pantalla d’inici, com una app</small></span><button type="button" id="bannerGo" class="primary">Instal·la</button><button type="button" id="bannerX" aria-label="Tanca">✕</button>'
+ $('garage').append(bar)
+ const close = () => { bar.remove(); try { localStorage.setItem('ralliure-install-banner', 'off') } catch {} }
+ $('bannerGo').onclick = () => { bar.remove(); openInstall() }
+ $('bannerX').onclick = close
+}

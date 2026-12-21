@@ -18,3 +18,20 @@ body[data-mode=gps] #share{display:none}
 .course:has(.forget) .county{margin-right:40px}
 #shareApp{margin-left:auto;background:#1a1f23;border:1px solid #ffffff29;color:#f0f3f5;font-size:13px;gap:8px;padding-inline:15px;height:40px}#shareApp svg{width:18px;color:#ffd137}.gBar #shareApp+#import{margin-left:0}
 @media(max-width:700px){#shareApp span{display:none}#shareApp{padding-inline:0;width:40px;justify-content:center}}
+#installApp2{background:#ffd137;color:#17130a;border:0;font-weight:700;font-size:14px;gap:7px;padding-inline:14px;height:40px;margin-left:auto}
+#installApp2 svg{width:18px;height:18px}
+#installApp2+#shareApp{margin-left:0}
+@media(max-width:700px){.gBar #import span{display:none}}
+@media(max-width:420px){.gBar #import{padding-inline:11px}#installApp2{padding-inline:12px}}
+.steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.steps li>b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd137;color:#17130a;font-size:14px}
+.steps .glyph{width:18px;height:18px;vertical-align:-3px;color:#4ea1ff}
+#installBanner{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:14px;background:#1b1e22;border:1px solid #ffd13766;box-shadow:0 10px 30px #000a}
+#installBanner img{border-radius:10px;flex:none}
+#installBanner span{display:grid;flex:1;line-height:1.25}
+#installBanner small{opacity:.72;font-size:12.5px}
+#installBanner #bannerGo{height:40px;padding-inline:14px;background:#ffd137;color:#17130a;border:0;font-weight:700}
+#installBanner #bannerX{width:34px;height:34px;padding:0;justify-content:center;background:none;border:0;color:#fff9}
+@media(max-width:520px){.gBar #import{width:40px;padding:0;justify-content:center;font-size:0;gap:0}.gBar #import svg{margin:0}#shareApp{width:40px}.gBar{column-gap:6px}}
+@media(max-width:350px){#installApp2 span{display:none}#installApp2{width:40px;padding:0;justify-content:center}}
