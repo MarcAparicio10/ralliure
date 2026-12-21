@@ -1,0 +1,18 @@
+/* V28 · Comparteix, GPX desats i mode sense cobertura */
+#share{padding-inline:0;width:38px;justify-content:center}
+#share svg{width:20px;height:20px}
+body[data-mode=gps] #share{display:none}
+@media(max-width:420px){#share{width:33px}}
+.shareBox{display:grid;gap:10px;margin-top:6px}
+.shareBox button{justify-content:flex-start;gap:12px;text-align:left;min-height:52px}
+.shareBox button svg{width:22px;height:22px;flex:none;color:var(--gold,#ffd137)}
+.shareBox button span{display:grid;gap:2px}
+.shareBox button small{font-weight:400;opacity:.72;font-size:12.5px}
+.shareLink{display:block;padding:10px 12px;border-radius:9px;background:#0b0b0d;border:1px solid #ffffff1f;font:13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;color:#ffe9a6}
+.offlineBar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}
+.offlineBar i{display:block;height:100%;width:0;background:#ffd137;transition:width .2s}
+#shareNote{min-height:1.2em;color:#ffe9a6}
+.course{position:relative}
+.course .forget{position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#000000b3;color:white;font-size:15px;border:1px solid #ffffff33;cursor:pointer}
+.course .forget:hover,.course .forget:focus-visible{background:#e0262f}
+.course:has(.forget) .county{margin-right:40px}

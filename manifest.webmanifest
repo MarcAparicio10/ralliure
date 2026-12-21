@@ -1,0 +1,17 @@
+{
+ "name": "RAL·LIURE · Copilot de revolts",
+ "short_name": "RAL·LIURE",
+ "description": "Copilot de revolts amb veu per a trams de cotxe, moto, ral·li, enduro i 4×4.",
+ "lang": "ca",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#101013",
+ "theme_color": "#101013",
+ "icons": [
+  {"src": "icona-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icona-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

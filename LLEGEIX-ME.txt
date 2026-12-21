@@ -1,0 +1,31 @@
+RAL·LIURE V28 · Cómo publicarla con GPS (5 minutos, gratis)
+
+El GPS del móvil solo funciona si la app se abre desde su propia dirección web (https).
+Dentro de la página de Claude puedes ver los tramos, el 3D y la simulación con voz, pero no el GPS.
+
+OPCIÓN A · Netlify (la más fácil)
+ 1. Crea una cuenta gratis en https://app.netlify.com
+ 2. Ve a "Add new site" > "Deploy manually".
+ 3. Arrastra la carpeta "dist" entera (la que contiene index.html).
+ 4. Te dará una dirección tipo https://ralliure.netlify.app. Esa es la que compartes.
+ Para actualizar: vuelve a arrastrar la carpeta en "Deploys".
+
+OPCIÓN B · GitHub Pages
+ 1. Crea un repositorio público y sube el contenido de "dist" a la raíz.
+ 2. Settings > Pages > Branch: main / root.
+ 3. Dirección: https://TU-USUARIO.github.io/NOMBRE-REPO/
+
+DESPUÉS
+ - Pon esa dirección en la línea LIVE_URL de extras.js para que la versión de Claude
+   tenga un botón «Obre RAL·LIURE amb GPS».
+ - En el móvil: Safari > Compartir > «Añadir a pantalla de inicio» (o Chrome > Instalar).
+ - Antes de ir a una pista sin cobertura: botón Compartir > «Desa per anar sense cobertura».
+
+NOVEDADES V28
+ - Enlace directo a cada tramo, modalidad y sentido (p. ej. #enduro-fontlletera-invers).
+ - Botón Compartir: enviar enlace, descargar el GPX del tramo, guardar sin cobertura, instalar.
+ - Los GPX importados se guardan en el navegador (antes se perdían al cerrar) y se pueden borrar con ✕.
+ - Al importar un GPX se usa el nombre de la pista que lleva dentro.
+ - App instalable (manifest + iconos; el icono de iPhone faltaba) y modo sin cobertura (service worker).
+ - Si la app está incrustada en otra web y el GPS está bloqueado, lo explica y ofrece simular.
+ - Los paquetes de voz .bin pasan a .mp3 (son audio MP3) y los mapas .pbf a .json, para poder alojarla en más sitios.

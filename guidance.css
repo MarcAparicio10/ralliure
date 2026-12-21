@@ -1,0 +1,44 @@
+#roadBoard{position:absolute;bottom:27px;right:max(24px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px;z-index:3;pointer-events:none}
+#roadSign,#limitAhead{color:white;background:#10141afa;border:1px solid #ffffff36;box-shadow:0 3px 12px #02091652;border-radius:13px}
+#roadSign{pointer-events:auto;display:flex;flex-direction:column;height:auto;padding:6px;gap:5px}
+#roadSign:disabled{opacity:1;pointer-events:none}
+#limitNow{box-sizing:border-box;display:grid;place-items:center;width:53px;height:53px;border-radius:50%;border:5px solid #df1231;background:white;color:#131517;font:bold 24px/1 Inter;letter-spacing:-1.6px;padding-right:1px}
+#limitNow.empty{background:#242b33;border-color:#9099a3;color:#f5f5f5}
+#limitLabel{font:700 10px/1 Inter;text-transform:uppercase;letter-spacing:.5px}
+#limitAhead{display:grid;gap:2px;padding:8px 11px;text-align:right;font-size:12px}
+#limitAhead span{color:#d5d9de}
+#limitAhead b{font-size:17px;color:white}
+#limitAhead strong{font-size:14px}
+#limitAhead.slower b,#limitAhead.slower strong{color:#ffd137}
+#limitList{list-style:none;padding:0}
+#limitList li{border-bottom:1px solid #ffffff29;display:flex;justify-content:space-between;padding:11px 1px;gap:6px;font-size:14px}
+#limitList strong{color:white;white-space:nowrap}
+#scene:not(.drive)~#profile{width:calc(100% - 222px)}
+#scene:not(.drive)~#profile .caps{display:none}
+#roadBoard.low{right:74px;bottom:21px}
+#roadBoard.low #limitNow{width:41px;height:41px;border-width:4px;font-size:19px}
+#roadBoard.low #roadSign{gap:3px;padding:4px}
+#roadBoard.low #limitLabel{font-size:8px}
+#roadBoard.low #limitAhead{padding:5px 7px;font-size:10px}
+#roadBoard.low #limitAhead b,#roadBoard.low #limitAhead strong{font-size:12px}
+@media (max-width:760px),(max-height:620px){
+ #roadBoard{right:10px;bottom:21px}
+ #roadBoard.low{right:max(55px,calc(env(safe-area-inset-right) + 52px))}
+ #limitNow{width:46px;height:46px;border-width:4px;font-size:21px}
+ #roadSign{gap:4px;padding:5px}
+ #limitLabel{font-size:9px}
+ #limitAhead{gap:1px;padding:6px 8px;font-size:11px}
+ #limitAhead b{font-size:15px}
+ #limitAhead strong{font-size:13px}
+ #scene:not(.drive)~#profile{width:calc(100% - 89px)}
+ #scene:not(.drive)~#profile #axis{display:none}
+ #scene:not(.drive)~#profile #height{font-size:10px}
+ #scene:not(.drive)~#roadBoard #limitAhead{display:none}
+ #scene:not(.drive)[hidden]~#roadBoard #limitAhead{display:grid}
+ section:has(#roadBoard.low) #profile{display:none}
+}
+@media (max-width:365px),(orientation:landscape) and (max-height:420px){
+}
+#roadBoard.tiny #limitAhead{display:none}
+#roadBoard.tiny #limitNow{height:36px;width:36px;font-size:17px}
+#roadBoard.tiny #limitLabel{font-size:8px}

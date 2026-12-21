@@ -1,0 +1,167 @@
+#garage{--padX:clamp(20px,5vw,100px);position:fixed;inset:0;z-index:2100;overflow:auto;overscroll-behavior:contain;color:#f6f7fa;background:radial-gradient(ellipse at 38% -20%,#30272b 0,transparent 58%),#111114;scrollbar-color:#3e474f #111417}
+.gTop{position:sticky;top:0;z-index:5;background:#0d0d10f5;border-bottom:1px solid #ffffff15;padding-top:env(safe-area-inset-top);backdrop-filter:blur(15px)}
+.gBar,.gBody{max-width:1510px;margin:auto;padding-inline:var(--padX)}
+.gBar,.gTitle,#categories,#variants,.eyebrow,.courseName,.courseStats,.gFoot,.gSteps{display:flex;align-items:center}
+.gBar{height:80px;gap:14px}
+.gBar .brand{margin-right:clamp(38px,6.3vw,110px)}
+#categories{height:100%;gap:clamp(12px,2.4vw,48px)}
+#categories button{background:none;color:#b1bac1;border:none;height:100%;border-radius:0;font-size:15px;position:relative;padding:0 6px}
+#categories button[aria-pressed=true]{color:var(--gold)}
+#categories button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 0;background:var(--gold);height:3px}
+#categories button:hover,#variants button:hover{color:white}
+.gBar #import{margin-left:auto;background:#1a1f23;border:1px solid #ffffff29;color:#f0f3f5;font-size:13px;gap:4px;padding-inline:15px;height:40px}
+.gBar #import svg{width:17px;margin-right:5px}
+.gBar #leave{height:40px;width:40px;font-size:17px}
+.gTitle{padding-block:clamp(28px,4.7vh,65px) 25px;justify-content:space-between;gap:16px}
+.eyebrow{gap:9px;color:var(--gold);font:700 11px Inter;letter-spacing:1.55px}
+.eyebrow span{color:#929ca6}
+.eyebrow i{width:5px;height:12px;background:var(--gold);transform:skewX(-23deg);box-shadow:8px 0 var(--gold),16px 0 var(--gold);margin:0 18px 0 3px}
+#garage h1{font:italic 700 clamp(46px,4.6vw,78px)/1.07 Race;letter-spacing:-.02em;text-transform:uppercase;margin:8px 0 0;color:#fafbfc}
+#variants{border:1px solid #ffffff17;background:#0b0e11;padding:5px;border-radius:13px;gap:3px;align-self:flex-end;margin-bottom:3px}
+#variants button{color:#b4bdc5;font-size:14px;gap:8px;background:transparent;border:none;height:42px}
+#variants button[aria-pressed=true]{color:#111713;background:var(--gold);box-shadow:0 2px 6px #0005}
+#gNote,#fileError{font:14px/1.5 Inter;color:#bdc7ce;margin:0 0 22px}
+#fileError{color:#ff8266}
+#garage #routeList,.moreGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
+#garage:is([data-kind=four],[data-kind=enduro]) #routeList{grid-template-columns:repeat(2,minmax(0,1fr))}
+#garage .course{height:auto;min-width:0;position:relative;background:linear-gradient(108deg,#212124,#19191c);padding:0;display:block;text-align:left;overflow:hidden;border:1px solid #ffffff20;border-radius:17px;transition:transform .23s,border-color .2s;box-shadow:0 10px 24px #0002}
+#garage .course:active{transform:scale(.986)}
+.scenery{position:relative;display:block;aspect-ratio:800/388;isolation:isolate;background:#202529;color:var(--gold);overflow:hidden}
+.scenery img,.scenery svg,.scenery:after{position:absolute;inset:0;width:100%;height:100%}
+.scenery img{filter:contrast(1.13) brightness(1.1);z-index:-2}
+.scenery:after{content:'';background:linear-gradient(180deg,#0b0f13b0,transparent 35%,transparent 78%,#14191dbd),radial-gradient(ellipse at 48% 57%,transparent 38%,#0a0d123b 85%);z-index:-1}
+.scenery svg{filter:drop-shadow(0 1px 2px #060706) drop-shadow(0 0 5px color-mix(in srgb,var(--gold) 68%,transparent))}
+.scenery svg[viewBox="0 0 58 58"]{inset:18% 0;height:68%}
+.code,.county{position:absolute;top:15px;font:700 11px Inter;letter-spacing:1px;line-height:24px}
+.code{left:16px;padding:0 8px;border-radius:5px;background:#0d1114e3;border:1px solid #ffffff20}
+.county{right:17px;color:#e3e9ee;font-size:10px;text-transform:uppercase;text-shadow:0 1px 5px #000}
+.courseText{display:block;padding:15px 20px 17px}
+.courseName{justify-content:space-between;gap:7px}
+.courseName strong{font:italic 700 clamp(26px,2.3vw,39px)/1.2 Race;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.courseName svg{flex:none;color:var(--gold);width:23px;height:23px}
+.trip{display:block;line-height:1.5;color:#abb5be;font-size:13px;font-weight:400;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.courseStats{justify-content:space-between;margin:0 20px;padding:13px 0 16px;border-top:1px solid var(--line);font:700 21px Race}
+#garage .courseStats small{color:#a7b0b8;font:400 12px Inter}
+.courseStats span{white-space:nowrap}
+.gFoot{justify-content:space-between;color:#929ca5;margin-top:30px;font-size:11px;gap:8px;flex-wrap:wrap;padding:16px 0 calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.gFoot a{color:inherit}
+#more h2{margin:38px 0 16px;font:italic 700 30px Race}
+@media(hover:hover){
+ #garage .course:hover{border-color:var(--gold);transform:translateY(-3px)}
+ .gBar #import:hover{background:#252e34}
+}
+#garage button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#title,#ends{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#head .row{flex-shrink:0}
+#coach{background:color-mix(in srgb,var(--gold) 7%,#171c20);border:1px solid color-mix(in srgb,var(--gold) 20%,transparent);font-size:13px;color:var(--gold);height:42px;padding:0 12px;width:100%;margin-top:14px;gap:9px}
+#coach svg{width:20px;flex:none}
+#coach svg:nth-last-child(1){margin-left:auto}
+#coach:disabled{opacity:1;font-size:12px}
+#modal:has(.guide){width:min(490px,96%)}
+.guide .edge{font-size:14px}
+.guide .edge span{font-size:11px;color:var(--sub)}
+.sketch{width:100%;height:clamp(120px,24dvh,230px);display:block;background:radial-gradient(at center,#222b32,#101519);color:var(--gold);border-radius:13px;margin:12px 0 7px}
+#content .guide small{display:block;font:12px/1.4 Inter;color:var(--sub)}
+.guide ol{padding:0;font:14px/1.4 Inter;color:#c3ccd2}
+.guide li{display:flex;gap:10px;margin-bottom:10px}
+.guide li b{font:700 13px/21px Inter;background:var(--gold);color:#101517;text-align:center;width:21px;height:21px;border-radius:50%;flex:none}
+.guide li strong{color:white}
+#content .gSteps button{padding:0;width:46px}
+#content #speakTip{width:auto;flex:1}
+#content .intro a{display:inline-block;margin-top:9px;color:var(--gold)}
+#ref,#arrow,.flag b{background:color-mix(in srgb,var(--gold) 8%,#1c2226);border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+#bars .on,#layers [aria-pressed=true]{background:var(--gold)}
+@media(max-width:1020px){
+ #garage{--padX:24px}
+ #garage #routeList,.moreGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gBar{gap:9px}
+ #categories{gap:12px}
+ .gBar .brand{font-size:22px;margin-right:26px}
+ #categories button,#variants button{font-size:13px;gap:6px;padding:0 11px}
+ #categories button{padding:0 4px}
+ .gBar #import span{display:none}
+}
+@media(max-width:760px){
+ #garage{--padX:16px}
+ .gBar{display:flex;flex-wrap:wrap;gap:0 8px;height:auto;padding-top:10px}
+ .gBar .brand{font-size:21px;transform:none;gap:6px}
+ .gBar .brand svg{width:30px}
+ .gBar #import,.gBar #leave{height:35px;font-size:12px;border-radius:8px;padding:0 10px}
+ .gBar #import span{display:inline}
+ #categories{width:100%;order:4;justify-content:space-between;height:50px;margin-top:5px;gap:4px}
+ #categories button{flex:1;white-space:nowrap}
+ #categories button:first-child{justify-content:flex-start}
+ #categories button:last-child{justify-content:flex-end}
+ .gTitle{flex-direction:column;align-items:flex-start;padding:21px 0 15px;gap:13px}
+ #garage h1{font-size:39px;margin-top:4px}
+ .eyebrow{font-size:10px}
+ #variants{width:100%;margin:0;padding:4px}
+ #variants button{padding:0 6px;flex:1;height:37px;border-radius:8px;white-space:nowrap}
+ #variants button:last-child{flex:1.6}
+ #variants svg,#categories svg{width:18px}
+ .courseText{padding:12px 15px 14px}
+ .courseStats{margin-inline:15px;padding:10px 0 13px}
+ .county{right:12px;top:10px}.code{left:12px;top:10px}
+ #gNote{font-size:13px;margin-bottom:13px}
+ .trip{font-size:12px}
+}
+@media(max-width:600px){
+ #garage #routeList,.moreGrid,#garage:is([data-kind=four],[data-kind=enduro]) #routeList{grid-template-columns:1fr}
+ #garage .courseName strong{font-size:28px}
+ .gFoot{font-size:10px}
+}
+@media(max-width:374px){
+ #garage{--padX:10px}
+ #variants button,#categories button{gap:4px;font-size:12px}
+ #variants button svg,.gBar #import span{display:none}
+ .gBar .brand{margin-right:0}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:560px),(max-height:620px){
+ #coach{height:32px;margin-top:4px;font-size:12px}
+ #coach svg{width:16px}
+ #coach:not([hidden])+.nav{margin-top:5px;padding-top:4px}
+ #head #title{font-size:clamp(18px,5.9vw,29px)}
+ #ref{letter-spacing:0;font-size:10px}
+ #places{gap:5px}
+}
+@media(max-height:710px) and (max-width:560px),(max-height:390px) and (orientation:landscape){
+ #coach{height:28px;margin-top:3px}
+ #card:has(#coach:not([hidden])) #turn{margin:4px 0}
+ #card:has(#coach:not([hidden])) .nav{margin-top:3px;padding-top:2px}
+}
+#content .gSteps button{height:44px;min-height:44px}
+#content .guide{padding-top:10px}
+#to b{background:#fff}
+aside{scrollbar-color:#354049 #131619;scrollbar-width:thin}
+#head #title{font-stretch:condensed}
+#head .caps{letter-spacing:1px}
+@media(min-width:761px) and (min-height:621px){
+ #head #title{white-space:normal;overflow-wrap:anywhere;line-height:1.04}
+ #head #area{font-size:11px}
+}
+@media(min-width:761px) and (min-height:621px) and (max-height:970px){
+ body{--space:clamp(10px,1.8vh,16px)}
+ #stats{padding:10px 0}
+ #card{padding:14px}
+ #turn{margin:12px 0}
+ #nav{margin-top:11px;padding-top:9px}
+ #coach{height:38px;margin-top:10px}
+ #head #title{font-size:clamp(32px,3vw,44px)}
+ .actions button{height:46px}
+ #arrow{width:26%}
+ #meters{font-size:44px}
+}
+@media(orientation:landscape) and (max-height:620px) and (min-width:561px){
+ #head #title{font-size:clamp(17px,2.4vw,25px)}
+ #places #ends{padding-right:34px}
+ #card:has(#coach:not([hidden])){padding:7px 10px}
+ #card:has(#coach:not([hidden])) #turn{margin:4px 0}
+}
+@media(orientation:landscape) and (max-height:350px) and (min-width:561px){
+ #head #title{font-size:15px}
+ #ref{font-size:9px;padding:3px}
+ #card:has(#coach:not([hidden])) #difficulty{display:none}
+}
+@media(max-width:365px){
+ #head #title{font-size:17px}
+}

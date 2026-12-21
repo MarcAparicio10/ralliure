@@ -1,0 +1,24 @@
+RAL·LIURE · Veus en català
+
+Veus sintètiques generades amb Piper a partir del corpus UPC FestCat.
+Ona (upc_ona, medium) i Pau (upc_pau, x_low).
+Textos i muntatge de les locucions per a RAL·LIURE.
+
+Corpus de la Universitat Politècnica de Catalunya
+https://collectivat.cat/asr#upc-festcat-tts-corpora
+https://huggingface.co/rhasspy/piper-voices/tree/main/ca/ca_ES/upc_ona/medium
+https://huggingface.co/rhasspy/piper-voices/tree/main/ca/ca_ES/upc_pau/x_low
+
+Corpus i locucions integrades (copilot-ca.mp3) amb llicència CC BY-SA 3.0 ES.
+https://creativecommons.org/licenses/by-sa/3.0/es/
+
+Les veus opcionals del dispositiu depenen del sistema operatiu.
+
+Veus originals en castellà
+Locucions generades amb Piper i el model Sharvard de castellà (es_ES).
+Les gravacions originals de l’app es conserven a copiloto-rr.mp3.
+Els consells i avisos complementaris es troben a consells-es.mp3.
+https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium
+Corpus Sharvard (veus A i B) · Universitat d’Edimburg
+https://datashare.ed.ac.uk/handle/10283/574
+https://creativecommons.org/licenses/by/3.0/
