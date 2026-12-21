@@ -3,6 +3,10 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.6.0
+- Relleu 3D a la targeta de tots els tramos nous, com els originals.
+- Terreny 3D: roca nua als pendents forts, neu als cims segons l'època de l'any i vores suavitzades (antialiàsing).
+
 ## v0.5.0
 - 38 tramos nous per tot Catalunya: 13 de cotxe, 6 de ral·li (trams històrics del Ral·li Catalunya 1996 i del Rally Costa Brava), 4 de moto, 5 d'enduro i 10 de 4×4.
 - Nou: Òrrius – El Corredor.

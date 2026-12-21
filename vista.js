@@ -1,8 +1,10 @@
 // One elevation grid, with positions in the same frame as the route and vehicle.
 function landscape(canvas,H,light,onLoss,field){
- const gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:false,premultipliedAlpha:false,powerPreference:'low-power'})
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:!globalThis.perf?.saver,preserveDrawingBuffer:false,premultipliedAlpha:false,powerPreference:'low-power'})
  if(!gl)return null
  const program=gl.createProgram()
+ // Slopes from screen-space derivatives: bare rock on steep ground, snow only where it can lie.
+ const slopes=!!gl.getExtension('OES_standard_derivatives')
  function shader(type,text){
   const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s)
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
@@ -26,11 +28,11 @@ function landscape(canvas,H,light,onLoss,field){
    uv=geo.xy;
    info=vec3(geo.z,geo.w,range);
   }`)
- shader(gl.FRAGMENT_SHADER,`
+ shader(gl.FRAGMENT_SHADER,(slopes?'#extension GL_OES_standard_derivatives : enable\n#define SLOPE\n':'')+`
   precision highp float;
   uniform sampler2D topo,grain;
   uniform vec3 tile;
-  uniform float horizon;
+  uniform float horizon,snowline;
   varying vec2 uv;
   varying vec3 info;
   void main(){
@@ -67,6 +69,16 @@ function landscape(canvas,H,light,onLoss,field){
    float lift=horizon*(1.-smoothstep(80.,450.,info.z));
    soil*=mix(vec3(1.),moss,lift);
    soil+=vec3(.039,.042,.016)*smoothstep(.26,.87,drift.r)*forest;
+   #ifdef SLOPE
+   float slope=length(vec2(dFdx(info.x),dFdy(info.x)))/max(.001,57.15*max(length(dFdx(uv)),length(dFdy(uv))));
+   #else
+   float slope=.3;
+   #endif
+   float rock=smoothstep(.72,1.25,slope+(noise.g-.5)*.35)*(1.-water);
+   vec3 stone=mix(vec3(.40,.385,.35),vec3(.63,.6,.54),fine.r)*(.5+.62*sun);
+   soil=mix(soil,stone,rock*.82);
+   float snow=smoothstep(snowline-60.,snowline+160.,info.x+(drift.r-.5)*280.)*(1.-smoothstep(.8,1.3,slope))*(1.-water);
+   soil=mix(soil,vec3(.86,.9,.96)*(.6+.46*sun),snow);
    vec3 col=mix(soil,sea,water);
    float distance=max(0.,info.z);
    float mist=1.-exp(-distance*mix(.000028,.00081,horizon));
@@ -79,7 +91,9 @@ function landscape(canvas,H,light,onLoss,field){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
  const loc=k=>gl.getUniformLocation(program,k)
- const u=Object.fromEntries(['centre','axes','projection','clipper','tile','horizon'].map(k=>[k,loc(k)]))
+ const u=Object.fromEntries(['centre','axes','projection','clipper','tile','horizon','snowline'].map(k=>[k,loc(k)]))
+ // Seasonal snow line in the Catalan Pyrenees (metres), by month.
+ gl.uniform1f(u.snowline,[1700,1700,1800,2000,2300,2650,3600,3600,3600,3200,1950,1750][new Date().getMonth()])
  function texture(id,name,repeat){
   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+id);gl.bindTexture(gl.TEXTURE_2D,t)
   gl.uniform1i(loc(name),id)
