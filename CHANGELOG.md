@@ -3,6 +3,9 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.7.1
+- Llocs singulars (esglésies, castells…) amagats del 3D i del mapa fins que les maquetes estiguin ben acabades. Els avisos de barrancs es mantenen.
+
 ## v0.7.0
 - Cada tram té els seus llocs únics, trets d'OpenStreetMap: esglésies, ermites, santuaris, castells, refugis, cims, colls i miradors. Surten al 3D al seu lloc real, amb maqueta i nom, i també a la vista general.
 - Barrancs: amb el relleu LiDAR de 5 m de l'IGN es detecten les caigudes fortes al costat de la carretera (≥ 12 m; perill alt ≥ 30 m). Es marquen al 3D amb vorada vermella i blanca, al perfil i a la vista general. A dalt surt un avís («Barranc a la dreta · 48 m») i amb GPS el mòbil vibra als de perill alt. Els ponts no compten.

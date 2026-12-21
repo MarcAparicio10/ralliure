@@ -1094,6 +1094,8 @@ function createTerrain(){
  }
 
  // ---- Llocs singulars i barrancs de cada tram (landmarks.js, ravines.js) ----
+ // Maquetes i etiquetes dels llocs amagades fins que estiguin ben acabades.
+ const SHOW_SIGHTS=false
  let dropsFor=null,drops=[],sightsFor=null,sightList=[],chipText='',chipSeen=-1,labelFont='',sightJobs=[],sightTags=[]
  function routeDrops(){
   if(dropsFor===a)return drops
@@ -1110,6 +1112,7 @@ function createTerrain(){
  function routeSights(){
   if(sightsFor===a)return sightList
   sightsFor=a
+  if(!SHOW_SIGHTS){sightList=[];clearings=[];return sightList}
   const list=r&&r.ref!=='GPX'&&(typeof landmarks!=='undefined'&&landmarks[r.name])||[]
   sightList=list.map(q=>{const [x,y]=xy([q.lat,q.lon]);return {...q,x,y}})
   clearings=sightList.filter(q=>!['peak','pass','viewpoint','lake','waterfall'].includes(q.t)).map(q=>[q.x,q.y,q.t==='castle'||q.t==='sanctuary'?34:22])
