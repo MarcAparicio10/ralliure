@@ -3,6 +3,13 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.9.1
+- Les carreteres es tapen bé entre elles: a les paelles, el tram de davant sempre queda per sobre del de darrere (abans la línia i l'asfalt de darrere es transparentaven).
+- Pistes d'enduro i 4×4 més estretes i corbes més suaus: la pista ja no es doblega sobre ella mateixa als revolts tancats.
+- Fora el «fum» gris (ombres d'arbres contra el cel), els trossos de tanca solts a l'interior de les paelles i les dents de serra a l'ombra dels barrancs.
+- L'Ordal i Coll de Lilla: trets un tros de carrer a la sortida i una volta falsa a dalt del coll.
+- La Figuera: el gir tancat de l'encreuament ara és rodó i ja no té una tanca que talla la carretera.
+
 ## v0.9.0
 - Motos en 3D amb pilot, de disseny propi: una esportiva i una d'enduro. S'inclinen als revolts.
 - Garatge: a la portada només hi ha tres botons, el Garatge i els dos cotxes que més has fet servir últimament. A dins hi ha tots els vehicles, en 3D, i s'hi trien.

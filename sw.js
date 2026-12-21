@@ -1,7 +1,7 @@
 // RAL·LIURE service worker: the app works without coverage once it has been opened.
 // Core files are cached on install. Map tiles, relief and voices are cached as they
 // are used, or all at once with "Desa per anar sense cobertura" (files.json).
-const VERSION = 'ralliure-v90'
+const VERSION = 'ralliure-v91'
 const CORE = [
  './', 'index.html', 'manifest.webmanifest', 'favicon.png', 'icona-180.png', 'icona-192.png',
  'leaflet.css', 'cockpit.css', 'stage.css', 'garage.css', 'ralliure.css', 'drive.css', 'guidance.css', 'sport.css', 'extras.css',
