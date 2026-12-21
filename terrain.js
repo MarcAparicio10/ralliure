@@ -65,7 +65,7 @@ function createTerrain(){
  }
  // V31 · Fine relief: 14 m elevation tiles (zoom 13) around the route, blended
  // into the 57 m field so the road, the mesh and the profile share one surface.
- let fine=null,fineToken=0
+ let fine=null,fineToken=0,fineState='—'
  function fineAt(field,x,y,base){
   const fx=(x+zoneX*256+.5)*4-.5-fine.ox,fy=(y+zoneY*256+.5)*4-.5-fine.oy
   const W=fine.w
@@ -141,7 +141,7 @@ function createTerrain(){
  }
  function loadFine(){
   const token=++fineToken
-  if(!gpu||!valid||!points.length||r.ref==='GPX'&&a.len>60000)return
+  if(!gpu||!valid||!points.length||r.ref==='GPX'&&a.len>60000){fineState=gpu?'no aplicable':'sense WebGL';return}
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
   for(const [x,y] of points){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   let pad=25,tx0,ty0,nx,ny
@@ -152,7 +152,8 @@ function createTerrain(){
    if(nx*ny<=40||pad<=8)break
    pad-=6
   }
-  if(nx*ny>40)return
+  if(nx*ny>40){fineState='zona massa gran';return}
+  fineState='carregant '+nx*ny
   const W=nx*256,B=ny*256,F=new Float32Array(W*B).fill(NaN)
   const cn=document.createElement('canvas');cn.width=cn.height=256
   const g=cn.getContext('2d',{willReadFrequently:true})
@@ -168,15 +169,16 @@ function createTerrain(){
      const b=g.getImageData(0,0,256,256).data
      for(let k=0;k<65536;k++)F[i*256+(k&255)+W*(j*256+(k>>8))]=Math.max(0,b[k*4]*256+b[k*4+1]+b[k*4+2]/256-32768)
      loadedTiles++
-    }catch{}
+    }catch(e){fineState='bloquejat ('+(e?.name||'error')+')'}
     done()
    }
-   img.onerror=done
+   img.onerror=()=>{fineState='error de xarxa';done()}
    img.src=FINE_DEM+'13/'+(tx0+i)+'/'+(ty0+j)+'.png'
   }
  }
  function finishFine(token,f,share){
-  if(token!==fineToken||share<.5)return
+  if(token!==fineToken)return
+  if(share<.5){fineState+=' · '+Math.round(share*100)+'% rebut';return}
   const {F,w:W,h:B}=f
   // Missing tiles take the coarse field. Reject data that disagrees with it.
   const diffs=[]
@@ -187,7 +189,7 @@ function createTerrain(){
    if(base>2)diffs.push(F[i]-base)
   }
   diffs.sort((p,q)=>p-q)
-  if(diffs.length<50||Math.abs(diffs[diffs.length>>1])>35)return
+  if(diffs.length<50||Math.abs(diffs[diffs.length>>1])>35){fineState='descartat (no quadra)';return}
   for(let y=0;y<B;y++)for(let x=0;x<W;x++){
    const i=x+y*W
    if(Number.isNaN(F[i]))F[i]=coarseHeight((f.ox+x+.5)/4-.5-zoneX*256,(f.oy+y+.5)/4-.5-zoneY*256)
@@ -206,7 +208,7 @@ function createTerrain(){
    }
    L[i]=Math.max(0,sun)*Math.max(.3,1-shade/42)
   }
-  f.L=L;fine=f
+  f.L=L;fine=f;fineState='detallat 14 m'
   points=a.p.map(point)
   buildRide();buildRoad()
   profile=Array.from({length:301},(_,i)=>point(a.at(i*a.len/300))[2])
@@ -1284,5 +1286,5 @@ function createTerrain(){
  }
  new ResizeObserver(()=>{if(!manual&&!center&&active&&valid)fitScene();else request(true)}).observe(road)
  $('relief').disabled=true
- return {load,tile,setup,shade,move,glide,zoom,fit:fitScene,detail:()=>fine?fine.w+'x'+fine.h:null,restore(){abandonFrame();visual=0;fix=center=null;$('relief').disabled=!valid;if(valid&&preference)switchView(true)},refresh:()=>request(),refine:()=>{abandonFrame();request(true)},clear(){abandonFrame();visual=0;fix=null;center=null;$('relief').disabled=!valid;request(true)},fail(){failed=true;valid=false;$('relief').disabled=true;switchView(false)}}
+ return {load,tile,setup,shade,move,glide,zoom,fit:fitScene,detail:()=>fineState+' · '+($('scene').dataset.engine||'?'),restore(){abandonFrame();visual=0;fix=center=null;$('relief').disabled=!valid;if(valid&&preference)switchView(true)},refresh:()=>request(),refine:()=>{abandonFrame();request(true)},clear(){abandonFrame();visual=0;fix=null;center=null;$('relief').disabled=!valid;request(true)},fail(){failed=true;valid=false;$('relief').disabled=true;switchView(false)}}
 }

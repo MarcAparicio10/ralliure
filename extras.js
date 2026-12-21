@@ -440,7 +440,7 @@ function demTiles() {
   const p = document.createElement('p'); p.className = 'note'
   const fine = terrain.detail?.()
   p.textContent = 'Pantalla: ' + perf.hz + ' Hz · dibuix a ' + perf.fps + ' fps · resolució ' + Math.round(perf.scale * 100) + '%' +
-   (perf.saver ? ' · mode bateria baixa' : '') + ' · Relleu: ' + (fine ? 'detallat 14 m' : 'bàsic 57 m')
+   (perf.saver ? ' · mode bateria baixa' : '') + ' · Relleu: ' + fine
   $('content').append(p)
  }
 }
