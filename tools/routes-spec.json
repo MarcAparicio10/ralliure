@@ -139,9 +139,13 @@
   ],
   "via": [
    "Valls",
+   "Coll de Lilla, Montblanc",
    "Montblanc"
   ],
   "expect": [
+   "N-240"
+  ],
+  "trim": [
    "N-240"
   ]
  },
@@ -157,7 +161,7 @@
   ],
   "via": [
    "Berga",
-   "Rasos de Peguera"
+   "Rasos de Peguera, Castellar del Riu"
   ],
   "expect": [
    "BV-4243"
@@ -193,7 +197,7 @@
   ],
   "via": [
    "Camprodon",
-   "Coll d'Ares"
+   "Coll d'Ares, Molló"
   ],
   "expect": [
    "C-38"
@@ -226,8 +230,8 @@
   "area": "Baix Ebre · Els Ports",
   "roads": [],
   "via": [
-   "Roquetes",
-   "Mont Caro"
+   "Roquetes, Baix Ebre",
+   "Mont Caro, Roquetes"
   ],
   "expect": []
  },
@@ -245,7 +249,10 @@
   ],
   "expect": [],
   "stage": "SS2 / 15",
-  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/",
+  "trim": [
+   "BP-4654"
+  ]
  },
  {
   "name": "Coll de Santigosa",
@@ -262,7 +269,10 @@
   ],
   "expect": [],
   "stage": "SS3 / 16",
-  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/",
+  "trim": [
+   "GI-521"
+  ]
  },
  {
   "name": "Coll de Bracons",
@@ -279,7 +289,11 @@
   ],
   "expect": [],
   "stage": "SS4 / 17",
-  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/"
+  "url": "https://www.ewrc-results.com/eventstats/485-rallye-catalunya-costa-brava-rallye-de-espana-1996/",
+  "trim": [
+   "GIV-5273",
+   "BV-5224"
+  ]
  },
  {
   "name": "Els Àngels",
@@ -295,7 +309,10 @@
    "Madremanya"
   ],
   "expect": [],
-  "url": "https://www.fia.com/node/38638"
+  "url": "https://www.fia.com/node/38638",
+  "trim": [
+   "GIV-6703"
+  ]
  },
  {
   "name": "Santa Pellaia",
@@ -310,7 +327,10 @@
    "Santa Pellaia"
   ],
   "expect": [],
-  "url": "https://www.fia.com/node/38638"
+  "url": "https://www.fia.com/node/38638",
+  "trim": [
+   "GI-664"
+  ]
  },
  {
   "name": "Osor",
@@ -326,7 +346,10 @@
    "Sant Hilari Sacalm"
   ],
   "expect": [],
-  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf",
+  "trim": [
+   "GI-542"
+  ]
  },
  {
   "name": "Collsaplana",
@@ -338,11 +361,15 @@
   "roads": [],
   "via": [
    "Sant Hilari Sacalm",
-   "Collsaplana",
+   "Collsaplana, Sant Hilari Sacalm",
    "Arbúcies"
   ],
   "expect": [],
-  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf",
+  "trim": [
+   "GI-550",
+   "GI-552"
+  ]
  },
  {
   "name": "Cladells",
@@ -354,10 +381,14 @@
   "roads": [],
   "via": [
    "Santa Coloma de Farners",
-   "Cladells"
+   "Cladells",
+   "Sant Hilari Sacalm"
   ],
   "expect": [],
-  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf"
+  "url": "https://www.newsclassicracing.com/IMG/pdf/NdP4_69_Rally_Costa_Brava_Programa_FR.pdf",
+  "trim": [
+   "GI-551"
+  ]
  },
  {
   "name": "La Rabassada",
@@ -371,7 +402,7 @@
   ],
   "via": [
    "Sant Cugat del Vallès",
-   "Gran Casino de l'Arrabassada",
+   "Carretera de l'Arrabassada, Barcelona",
    "Plaça d'Alfonso Comín, Barcelona"
   ],
   "expect": [
@@ -459,7 +490,7 @@
   ],
   "via": [
    "Bagà",
-   "Coll de Pal"
+   "Coll de Pal, Bagà"
   ],
   "expect": [
    "BV-4024"
@@ -750,5 +781,197 @@
    "Lles de Cerdanya",
    "Arànser"
   ]
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Cerdanya",
+  "bbox": [
+   42.3,
+   1.65,
+   42.5,
+   2.05
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Alt Urgell",
+  "bbox": [
+   42.1,
+   1.2,
+   42.45,
+   1.6
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Pallars Sobirà",
+  "bbox": [
+   42.4,
+   0.95,
+   42.75,
+   1.4
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Pallars Jussà",
+  "bbox": [
+   42.05,
+   0.8,
+   42.4,
+   1.2
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Alta Ribagorça",
+  "bbox": [
+   42.35,
+   0.65,
+   42.6,
+   0.95
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Val d'Aran",
+  "bbox": [
+   42.6,
+   0.65,
+   42.85,
+   1.0
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Berguedà",
+  "bbox": [
+   42.0,
+   1.65,
+   42.3,
+   2.0
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Solsonès",
+  "bbox": [
+   41.9,
+   1.3,
+   42.15,
+   1.7
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Ripollès",
+  "bbox": [
+   42.15,
+   2.0,
+   42.4,
+   2.4
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Garrotxa",
+  "bbox": [
+   42.05,
+   2.35,
+   42.3,
+   2.65
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Priorat · Montsant",
+  "bbox": [
+   41.15,
+   0.7,
+   41.35,
+   0.95
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Els Ports",
+  "bbox": [
+   40.7,
+   0.2,
+   40.9,
+   0.45
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Montsec",
+  "bbox": [
+   41.95,
+   0.6,
+   42.1,
+   1.0
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "L'Albera",
+  "bbox": [
+   42.38,
+   2.85,
+   42.48,
+   3.1
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Lluçanès",
+  "bbox": [
+   41.95,
+   2.0,
+   42.15,
+   2.4
+  ],
+  "take": 2
+ },
+ {
+  "discover": true,
+  "genre": "four",
+  "area": "Prades",
+  "bbox": [
+   41.25,
+   0.95,
+   41.4,
+   1.2
+  ],
+  "take": 2
  }
 ]

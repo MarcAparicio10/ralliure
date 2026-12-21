@@ -45,13 +45,32 @@ def osrm(points):
         raise RuntimeError(js.get('code'))
     route = js['routes'][0]
     p = [[round(lat, 6), round(lon, 6)] for lon, lat in route['geometry']['coordinates']]
-    refs = {}
+    refs = {}; steps = []
     for leg in route['legs']:
         for st in leg['steps']:
             key = st.get('ref') or st.get('name') or '?'
             refs[key] = refs.get(key, 0) + st['distance']
+            steps.append((key + ' ' + (st.get('name') or ''), st['distance'], [[round(la, 6), round(lo, 6)] for lo, la in st['geometry']['coordinates']]))
     snap = [round(w.get('distance', 0)) for w in js['waypoints']]
-    return p, route['distance'], refs, snap
+    return p, route['distance'], refs, snap, steps
+
+def trim(steps, keys):
+    # Longest run of consecutive steps on the stage roads (short junction steps tolerated).
+    best, run, cur = [], [], 0
+    for key, d, g in steps:
+        on = any(k in key for k in keys)
+        if on or (run and d < 120):
+            run.append((key, d, g, on))
+        else:
+            if sum(x[1] for x in run if x[3]) > sum(x[1] for x in best if x[3]): best = run
+            run = []
+    if sum(x[1] for x in run if x[3]) > sum(x[1] for x in best if x[3]): best = run
+    while best and not best[-1][3]: best.pop()
+    pts = []
+    for _, _, g, _ in best:
+        for q in g:
+            if not pts or pts[-1] != q: pts.append(q)
+    return pts, sum(x[1] for x in best)
 
 PROFILE = """---context:global
 assign validForCars true
@@ -66,9 +85,9 @@ assign turnInstructionMode 0
 
 ---context:way
 assign forbidden
-  or highway=path|footway|bridleway|cycleway|steps|pedestrian|via_ferrata|construction|proposed|platform|corridor
+  or highway=path|footway|bridleway|cycleway|steps|pedestrian|construction|proposed
   or access=no|private
-  or motor_vehicle=no|private|forestry|agricultural|delivery|customers|permit
+  or motor_vehicle=no|private|agricultural
   or vehicle=no|private
   or motorcar=no|private
      motorcycle=no|private
@@ -133,6 +152,66 @@ def brouter(points, profile):
             unpaved += d
     return p, float(f['properties'].get('track-length', total)), tags_by, problems, track, unpaved
 
+def overpass(q):
+    for url in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
+        try:
+            r = S.post(url, data={'data': q}, timeout=180)
+            if r.status_code == 200:
+                return r.json()
+        except Exception:
+            pass
+        time.sleep(5)
+    raise RuntimeError('overpass')
+
+def discover(item):
+    s, w, n, e = item['bbox']
+    q = f'''[out:json][timeout:120];
+way["highway"="track"]["name"]["motor_vehicle"!~"^(no|private|agricultural|forestry|permit)$"]["access"!~"^(no|private)$"]["vehicle"!~"^(no|private)$"]["tracktype"!~"grade5"]({s},{w},{n},{e});
+out geom;'''
+    js = overpass(q)
+    by = {}
+    for el in js.get('elements', []):
+        g = [[round(p['lat'], 6), round(p['lon'], 6)] for p in el.get('geometry', [])]
+        if len(g) > 1:
+            by.setdefault(el['tags']['name'], []).append(g)
+    found = []
+    for name, segs in by.items():
+        # Join segments that share end points into chains.
+        chains = [list(x) for x in segs]
+        merged = True
+        while merged:
+            merged = False
+            for i in range(len(chains)):
+                for j in range(len(chains)):
+                    if i == j: continue
+                    a, b = chains[i], chains[j]
+                    if dist(a[-1], b[0]) < 15: chains[i] = a + b[1:]
+                    elif dist(a[-1], b[-1]) < 15: chains[i] = a + b[::-1][1:]
+                    elif dist(a[0], b[-1]) < 15: chains[i] = b + a[1:]
+                    elif dist(a[0], b[0]) < 15: chains[i] = b[::-1] + a[1:]
+                    else: continue
+                    chains.pop(j); merged = True; break
+                if merged: break
+        for c in chains:
+            L = sum(dist(c[k], c[k + 1]) for k in range(len(c) - 1))
+            if 4000 <= L <= 30000:
+                found.append((L, name, c))
+    found.sort(key=lambda x: -x[0])
+    return found[:item.get('take', 3)]
+
+expanded = []
+for item in spec:
+    if not item.get('discover'):
+        expanded.append(item); continue
+    try:
+        for L, name, c in discover(item):
+            expanded.append({'name': name, 'ref': 'PISTA', 'start': item['area'], 'end': '', 'genre': item['genre'],
+                             'area': item['area'], 'roads': [], 'via': [c[0], c[len(c) // 2], c[-1]], 'osm_km': round(L / 1000, 1)})
+    except Exception as e:
+        print('discover', item['area'], e)
+    time.sleep(2)
+spec = expanded
+
 results, report = [], ['# Rutes descarregades\n']
 for item in spec:
     name = item['name']
@@ -148,13 +227,17 @@ for item in spec:
                 report.append(f'- perfil propi no disponible ({e}); faig servir moped')
                 prof = 'moped'
             p, length, tags_by, problems, track, unpaved = brouter(pts, prof)
-            ok = not problems and track / max(1, length) >= .4
+            ok = not problems and track / max(1, length) >= .55 and 3000 <= length <= 40000 and prof != 'moped'
             verdict = 'OK' if ok else 'REBUTJAT'
             check = {'profile': prof, 'track_share': round(track / max(1, length), 2), 'unpaved_share': round(unpaved / max(1, length), 2),
                      'problems': sorted(set(problems))[:12], 'tags': {k: round(v) for k, v in sorted(tags_by.items(), key=lambda kv: -kv[1])[:10]}}
         else:
-            p, length, refs, snap = osrm(pts)
-            expect = item.get('expect') or []
+            p, length, refs, snap, steps = osrm(pts)
+            if item.get('trim'):
+                tp, tl = trim(steps, item['trim'])
+                if len(tp) > 10 and tl > 2000:
+                    p, length = tp, tl
+            expect = item.get('expect') or item.get('trim') or []
             on = sum(v for k, v in refs.items() if any(e in k for e in expect))
             share = on / max(1, length) if expect else 1
             ok = share >= .6 and max(snap) < 400
