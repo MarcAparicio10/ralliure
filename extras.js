@@ -444,3 +444,11 @@ function demTiles() {
   $('content').append(p)
  }
 }
+
+// ---------- Interfície neta (V31) ----------
+{
+ const s = $('status')
+ const calm = () => s.classList.toggle('quiet', s.textContent.trim() === 'Vista prèvia')
+ new MutationObserver(calm).observe(s, {childList: true, characterData: true, subtree: true})
+ calm()
+}

@@ -11,13 +11,25 @@ function createTerrain(){
   abandonFrame()
   visual=0
   fingers.clear()
-  const zone=r.zone||Object.keys(zones).find(key=>{
+  let zone=r.zone||Object.keys(zones).find(key=>{
    const [u,v]=zones[key]
    return a.p.every(([lat,lon])=>{
     const i=(lon/360+.5)*2048-u,j=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*1024-v
     return i>.01&&i<4.99&&j>.01&&j<2.99
    })
   })
+  // V31 · Outside the bundled areas, a 5×3 block of AWS Terrain tiles centred on the route.
+  if(!zone){
+   let i0=Infinity,i1=-Infinity,j0=Infinity,j1=-Infinity
+   for(const [lat,lon] of a.p){
+    const i=(lon/360+.5)*2048,j=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*1024
+    i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j)
+   }
+   // The block that leaves the widest margin around the route.
+   const pick=(lo,hi,n)=>{let best=null,score=-1;for(let k=Math.floor(hi)-n+1;k<=Math.floor(lo);k++){const m=Math.min(lo-k,k+n-hi);if(m>score){score=m;best=k}}return score>.02?best:null}
+   const u=pick(i0,i1,5),v=pick(j0,j1,3)
+   if(u!==null&&v!==null){zone='~'+u+','+v;zones[zone]=[u,v]}
+  }
   if(zone&&zoneName===zone&&!failed){if(loaded===15)setup();return}
   zoneName=zone
   const token=++generation
@@ -49,7 +61,8 @@ function createTerrain(){
      tile(x,y,g.getImageData(0,0,256,256).data)
     }catch{bad()}
    }
-   img.src=x+'-'+y+'.png'
+   if(zone[0]==='~'){img.crossOrigin='anonymous';img.src=FINE_DEM+'11/'+x+'/'+y+'.png'}
+   else img.src=x+'-'+y+'.png'
   }
  }
  const xy=([lat,lon])=>[(lon/360+.5)*524288-zoneX*256-.5,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*262144-zoneY*256-.5]

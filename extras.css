@@ -53,3 +53,11 @@ body[data-mode=play] :is(.flag,#status,#layers,.tools button,#compass,#profile),
 #iosPointer.top .arrow{bottom:auto;top:6px;left:auto;right:56px;margin:0;transform:rotate(180deg);animation-name:nudgeUp}
 @keyframes nudge{50%{transform:translateY(10px)}}
 @keyframes nudgeUp{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(10px)}}
+/* V31 · Interfície neta: el que no aporta res en aquest moment no ocupa pantalla. */
+#notices button:not(.warn) span{display:none}
+#notices button:not(.warn){padding:0 10px}
+#notices .offline{opacity:.6}
+#status.quiet{display:none}
+body[data-mode=preview] #roadBoard{display:none}
+#credit,.leaflet-control-attribution{font-size:9.5px!important;opacity:.62;background:#10141780!important}
+@media(max-width:760px){.actions .hint{display:none}}
