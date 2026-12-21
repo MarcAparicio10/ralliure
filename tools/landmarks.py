@@ -70,7 +70,39 @@ nwr["natural"~"^(peak|waterfall|saddle)$"]["name"]({bb});
 nwr["mountain_pass"="yes"]["name"]({bb});
 nwr["natural"="water"]["water"~"^(lake|reservoir)$"]["name"]({bb});
 );out center tags;'''
-ALL = overpass(q).get('elements', [])
+def from_pbf():
+    """OpenStreetMap extract of Catalonia (Geofabrik): no dependence on busy Overpass servers."""
+    import osmium, os
+    path = '/tmp/cataluna.osm.pbf'
+    if not os.path.exists(path):
+        with S.get('https://download.geofabrik.de/europe/spain/cataluna-latest.osm.pbf', stream=True, timeout=600) as r:
+            r.raise_for_status()
+            with open(path, 'wb') as f:
+                for chunk in r.iter_content(1 << 20): f.write(chunk)
+    keep = lambda t: (t.get('amenity') == 'place_of_worship' and 'name' in t) or ('name' in t and t.get('historic') in ('castle','fort','monastery','church','chapel','ruins','tower','archaeological_site','monument')) \
+        or t.get('tourism') in ('viewpoint','alpine_hut','wilderness_hut') or (t.get('amenity') == 'shelter' and 'efugi' in t.get('name','')) \
+        or ('name' in t and t.get('natural') in ('peak','waterfall','saddle')) or ('name' in t and t.get('mountain_pass') == 'yes') \
+        or ('name' in t and t.get('natural') == 'water' and t.get('water') in ('lake','reservoir'))
+    out = []
+    class H(osmium.SimpleHandler):
+        def node(self, n):
+            t = dict(n.tags)
+            if t and keep(t) and lat0 <= n.location.lat <= lat1 and lon0 <= n.location.lon <= lon1:
+                out.append({'lat': n.location.lat, 'lon': n.location.lon, 'tags': t})
+        def way(self, w):
+            t = dict(w.tags)
+            if not t or not keep(t): return
+            try: pts = [(nd.lat, nd.lon) for nd in w.nodes]
+            except Exception: return
+            if not pts: return
+            la = sum(p[0] for p in pts) / len(pts); lo = sum(p[1] for p in pts) / len(pts)
+            if lat0 <= la <= lat1 and lon0 <= lo <= lon1: out.append({'center': {'lat': la, 'lon': lo}, 'tags': t})
+    H().apply_file(path, locations=True, idx='flex_mem')
+    return out
+try:
+    ALL = from_pbf(); print('pbf', flush=True)
+except Exception as ex:
+    print('pbf failed:', ex, flush=True); ALL = overpass(q).get('elements', [])
 print(len(ALL), 'elements', flush=True)
 for r in routes:
     p = r['p']

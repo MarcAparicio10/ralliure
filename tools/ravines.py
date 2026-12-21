@@ -148,6 +148,28 @@ def runs(mask):
         else: i += 1
     return out
 
+def pbf_bridges():
+    """All bridges on roads and tracks in Catalonia, from the Geofabrik extract."""
+    import osmium
+    path = '/tmp/cataluna.osm.pbf'
+    if not os.path.exists(path):
+        with S.get('https://download.geofabrik.de/europe/spain/cataluna-latest.osm.pbf', stream=True, timeout=600) as r:
+            r.raise_for_status()
+            with open(path, 'wb') as f:
+                for chunk in r.iter_content(1 << 20): f.write(chunk)
+    out = []
+    class H(osmium.SimpleHandler):
+        def way(self, w):
+            t = w.tags
+            if 'highway' in t and t.get('bridge', 'no') != 'no':
+                try: out.append([(nd.lon, nd.lat) for nd in w.nodes])
+                except Exception: pass
+    H().apply_file(path, locations=True, idx='flex_mem')
+    return out
+try:
+    BRIDGES = pbf_bridges(); print(len(BRIDGES), 'ponts (OSM)', flush=True)
+except Exception as ex:
+    print('ponts: extracte no disponible', ex, flush=True); BRIDGES = None
 result, report, totals = {}, [], [0, 0]
 for r in routes:
     lat = np.array([p[0] for p in r['p']]); lon = np.array([p[1] for p in r['p']])
@@ -188,12 +210,15 @@ for r in routes:
         report.append(f'- **{r["name"]}**: ERROR relleu ({ex})'); continue
     # Bridges: the ground under them is low on both sides; that is not a roadside ravine.
     la0, la1, lo0, lo1 = lat.min() - .003, lat.max() + .003, lon.min() - .004, lon.max() + .004
-    js = overpass(f'[out:json][timeout:120];way["bridge"]["bridge"!="no"]["highway"]({la0},{lo0},{la1},{lo1});out geom;')
+    if BRIDGES is not None:
+        geoms = [g for g in BRIDGES if len(g) > 1 and any(la0 <= q[1] <= la1 and lo0 <= q[0] <= lo1 for q in g)]
+    else:
+        js = overpass(f'[out:json][timeout:120];way["bridge"]["bridge"!="no"]["highway"]({la0},{lo0},{la1},{lo1});out geom;')
+        geoms = [[(q['lon'], q['lat']) for q in el.get('geometry') or []] for el in js.get('elements', [])]
     onbridge = np.zeros(len(s), bool)
-    for el in js.get('elements', []):
-        g = el.get('geometry') or []
+    for g in geoms:
         if len(g) < 2: continue
-        bx, by = LOC.transform([q['lon'] for q in g], [q['lat'] for q in g]); B = np.column_stack([bx, by])
+        bx, by = LOC.transform([q[0] for q in g], [q[1] for q in g]); B = np.column_stack([bx, by])
         onbridge |= seg_dist(np.column_stack([x, y]), B[:-1], B[1:]) < 9
     near_bridge = np.convolve(onbridge, np.ones(7), 'same') > 0
     segs = []
