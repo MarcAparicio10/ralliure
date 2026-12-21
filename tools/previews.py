@@ -6,7 +6,7 @@ Relleu: AWS Terrain Tiles (terrarium). Es genera per als tramos de catalog2.js.
 """
 import io, json, math, os, re, time
 import numpy as np, requests
-from PIL import Image
+from PIL import Image, ImageFilter, ImageEnhance
 
 W, H = 800, 388
 BOX = (80, 100, 720, 326)
@@ -77,7 +77,7 @@ def render(route):
     cols = np.arange(W)
     xr = (cols - ou) / s
     reach = (H / s) / ct + 3000
-    rows = np.linspace((H - ov) / s / ct + 800, -ov / s / ct - reach, 900)  # near (south) to far
+    rows = np.linspace((H - ov) / s / ct + 3000, -ov / s / ct - reach, 1000)  # near (south) to far
     buf = np.full(W, float(H)); img = np.zeros((H, W, 3))
     prev = None
     for yr in rows:
@@ -88,15 +88,20 @@ def render(route):
         gxm, gym = ex / (2 * mpp), ey / (2 * mpp)
         sun = np.clip((.57 + .72 * gxm * 2.2 + .6 * gym * 2.2) / np.sqrt(1 + (gxm * 2.2) ** 2 + (gym * 2.2) ** 2), 0, 1)
         v = ov + s * (yr * ct - (e - zmid) * exag * st)
-        base = np.array([.075, .098, .125]); lit = np.array([.40, .48, .54])
-        col = base + (lit - base) * (sun[:, None] ** 2.1)
-        contour = np.abs(((e + 10) % 20) - 10) < 1.0
-        col = np.where(contour[:, None], col * .72 + np.array([.34, .42, .48]) * .28, col)
+        base = np.array([.075, .1, .127]); lit = np.array([.31, .38, .44])
+        col = base + (lit - base) * (sun[:, None] ** 1.7)
+        contour = (np.abs(((e + 10) % 20) - 10) < 1.0) & (e > 2)
+        col = np.where(contour[:, None], col * .8 + np.array([.32, .4, .46]) * .2, col)
+        col = np.where((e <= 1.5)[:, None], np.array([.055, .085, .115]), col)  # sea
         top = np.clip(np.floor(v), 0, H).astype(int)
         for i in np.nonzero(top < buf)[0]:
             img[top[i]:int(buf[i]), i] = col[i]
         buf = np.minimum(buf, top)
-    out = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+    # Fill any pixel left unpainted with the one above it (very steep near ground).
+    for y in range(1, H):
+        hole = img[y].sum(1) == 0
+        img[y][hole] = img[y - 1][hole]
+    out = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.9))
     step = max(1, len(pu) // 240)
     pts = [(round(ou + s * u), round(ov + s * v)) for u, v in zip(pu[::step], pv[::step])]
     pts[-1] = (round(ou + s * pu[-1]), round(ov + s * pv[-1]))
