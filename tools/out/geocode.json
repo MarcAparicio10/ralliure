@@ -1,0 +1,384 @@
+{
+"Tossa de Mar": [
+41.719777,
+2.931215
+],
+"Sant Feliu de Guíxols": [
+41.783883,
+3.028319
+],
+"Roses, Alt Empordà": [
+42.263202,
+3.175533
+],
+"Cadaqués": [
+42.289348,
+3.275216
+],
+"Ribes de Freser": [
+42.305728,
+2.167817
+],
+"Collada de Toses": [
+42.336029,
+1.991118
+],
+"Sort, Pallars Sobirà": [
+42.411451,
+1.129836
+],
+"Adrall": [
+42.326599,
+1.401288
+],
+"Coll de Nargó": [
+42.173909,
+1.316134
+],
+"Isona": [
+42.117973,
+1.045052
+],
+"El Pont de Suert": [
+42.407958,
+0.740169
+],
+"Boí, Vall de Boí": [
+42.504005,
+0.79537
+],
+"Monistrol de Montserrat": [
+41.610503,
+1.84527
+],
+"Monestir de Montserrat": [
+41.593362,
+1.837481
+],
+"Valls": [
+41.283535,
+1.247364
+],
+"Montblanc": [
+41.376231,
+1.16207
+],
+"Berga": [
+42.101146,
+1.845476
+],
+"Rasos de Peguera": [
+41.527062,
+2.004308
+],
+"Olot": [
+42.182218,
+2.489021
+],
+"Santa Pau": [
+42.153847,
+2.583215
+],
+"Camprodon": [
+42.31279,
+2.364926
+],
+"Coll d'Ares": [
+42.052078,
+0.743424
+],
+"Solsona": [
+41.994576,
+1.518404
+],
+"Port del Comte": [
+42.169442,
+1.56963
+],
+"Roquetes": [
+40.820366,
+0.50343
+],
+"Mont Caro": [
+41.158732,
+1.087757
+],
+"Alpens": [
+42.119535,
+2.101673
+],
+"Les Llosses": [
+42.150628,
+2.116672
+],
+"Vallfogona de Ripollès": [
+42.196314,
+2.303625
+],
+"Coll de Santigosa": [
+42.210785,
+2.332666
+],
+"Sant Salvador de Bianya": [
+42.247051,
+2.401353
+],
+"Sant Pere de Torelló": [
+42.075476,
+2.295586
+],
+"Coll de Bracons": [
+42.128227,
+2.449004
+],
+"Joanetes": [
+42.121535,
+2.423641
+],
+"Girona": [
+41.979301,
+2.819944
+],
+"Santuari dels Àngels": [
+41.984766,
+2.908804
+],
+"Madremanya": [
+41.99008,
+2.956876
+],
+"Cassà de la Selva": [
+41.887468,
+2.874246
+],
+"Santa Pellaia": [
+41.919895,
+2.917248
+],
+"Anglès": [
+41.955922,
+2.635949
+],
+"Osor": [
+41.945102,
+2.556929
+],
+"Sant Hilari Sacalm": [
+41.878082,
+2.513175
+],
+"Collsaplana": [
+42.098272,
+2.336389
+],
+"Arbúcies": [
+41.816063,
+2.514145
+],
+"Santa Coloma de Farners": [
+41.860311,
+2.665905
+],
+"Cladells": [
+41.857446,
+2.563653
+],
+"Sant Cugat del Vallès": [
+41.470793,
+2.084881
+],
+"Gran Casino de l'Arrabassada": null,
+"Plaça d'Alfonso Comín, Barcelona": [
+41.415197,
+2.13637
+],
+"Matadepera": [
+41.601231,
+2.02752
+],
+"Coll d'Estenalles": [
+41.670496,
+1.994937
+],
+"Mura": [
+41.699822,
+1.976468
+],
+"Vallirana": [
+41.387762,
+1.932081
+],
+"Ordal, Subirats": [
+41.396321,
+1.852125
+],
+"Esterri d'Àneu": [
+42.627468,
+1.122882
+],
+"Port de la Bonaigua": [
+42.663513,
+0.982453
+],
+"Castellar de n'Hug": [
+42.282601,
+2.016593
+],
+"Coll de la Creueta": [
+42.30138,
+1.993268
+],
+"Bagà": [
+42.252766,
+1.86259
+],
+"Coll de Pal": [
+42.303896,
+1.92223
+],
+"Montellà": [
+42.35448,
+1.704878
+],
+"Refugi Prat d'Aguiló": [
+42.297177,
+1.714127
+],
+"Bellver de Cerdanya": [
+42.370206,
+1.77452
+],
+"Refugi dels Cortals de l'Ingla": null,
+"Lles de Cerdanya": [
+42.39038,
+1.687585
+],
+"Refugi de Cap del Rec": [
+42.431247,
+1.668337
+],
+"Saldes": [
+42.228759,
+1.734949
+],
+"Refugi Lluís Estasen": [
+42.245299,
+1.716219
+],
+"Montanissell": [
+42.199454,
+1.251774
+],
+"Sant Joan de l'Erm": [
+42.417586,
+1.287518
+],
+"Organyà": [
+42.210778,
+1.327822
+],
+"Santa Fe d'Organyà": [
+42.207718,
+1.301288
+],
+"Arnes": [
+40.911019,
+0.261022
+],
+"Refugi de Font Ferrera": [
+40.729142,
+0.203181
+],
+"Ulldemolins": [
+41.322289,
+0.876135
+],
+"Sant Bartomeu del Montsant": null,
+"La Pobla de Lillet": [
+42.243738,
+1.974933
+],
+"Santuari de Falgars": null,
+"Refugi de Comallong": null,
+"Àreu": [
+42.588511,
+1.326579
+],
+"Refugi de Vallferrera": [
+42.625116,
+1.387941
+],
+"Tavascan": [
+42.643735,
+1.256525
+],
+"Refugi de Certascan": [
+42.703885,
+1.306477
+],
+"Gisclareny": [
+42.249978,
+1.786614
+],
+"Coll de Bauma": [
+42.264606,
+1.741328
+],
+"Tuixent": [
+42.23125,
+1.565983
+],
+"Coll de la Bena": [
+42.260167,
+1.765956
+],
+"Gósol": [
+42.236513,
+1.660551
+],
+"Josa de Cadí": [
+42.257271,
+1.619099
+],
+"Rupit": [
+42.024334,
+2.465392
+],
+"Sant Joan de Fàbregues": [
+42.010179,
+2.468037
+],
+"Refugi Sant Jordi, Bagà": null,
+"Prades": [
+41.309669,
+0.987378
+],
+"Capafonts": [
+41.29488,
+1.026967
+],
+"Horta de Sant Joan": [
+40.95549,
+0.315402
+],
+"Ermita de Santa Bàrbara, Horta de Sant Joan": [
+40.956907,
+0.338374
+],
+"Cabó": [
+42.239169,
+1.246962
+],
+"Hortoneda": [
+42.245826,
+1.043353
+],
+"Coll de Boumort": [
+42.199108,
+1.165754
+],
+"Arànser": [
+42.408241,
+1.66239
+]
+}
