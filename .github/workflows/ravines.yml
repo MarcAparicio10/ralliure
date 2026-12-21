@@ -16,7 +16,10 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install requests numpy pyproj rasterio pillow
       - uses: actions/cache@v4
-        with: {path: /tmp/dem, key: dem-${{ github.run_id }}, restore-keys: dem-}
+        with:
+          path: /tmp/dem
+          key: dem-${{ github.run_id }}
+          restore-keys: dem-
       - run: node tools/export_routes.js
       - run: python tools/ravines.py
       - name: Desa els barrancs
