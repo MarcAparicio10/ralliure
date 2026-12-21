@@ -1,6 +1,6 @@
 // One elevation grid, with positions in the same frame as the route and vehicle.
 function landscape(canvas,H,light,onLoss,field){
- const gl=canvas.getContext('webgl',{alpha:true,antialias:!globalThis.perf?.saver,preserveDrawingBuffer:false,premultipliedAlpha:false,powerPreference:'low-power'})
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:!globalThis.perf?.saver,preserveDrawingBuffer:false,premultipliedAlpha:false,powerPreference:globalThis.perf?.saver?'low-power':'high-performance'})
  if(!gl)return null
  const program=gl.createProgram()
  // Slopes from screen-space derivatives: bare rock on steep ground, snow only where it can lie.
@@ -130,7 +130,8 @@ function landscape(canvas,H,light,onLoss,field){
  function mesh(x,y,s,drive){
   const mark=drive?-1:s,span=drive?4:18*s
   if(step===mark&&Math.abs(x-xc)<span&&Math.abs(y-yc)<span)return
-  xc=Math.round(x);yc=Math.round(y);step=mark
+  // Whole steps of the outer ring, so distant hills keep the same vertices as the view moves.
+  xc=Math.round(x/3)*3;yc=Math.round(y/3)*3;step=mark
   const coord=Float32Array.from({length:n},(_,i)=>drive?ring(i-120):(i-120)*s)
   function sample(field,m,a,b){
    return (1-b)*((1-a)*field[m]+a*field[m+1])+b*((1-a)*field[m+1280]+a*field[m+1281])

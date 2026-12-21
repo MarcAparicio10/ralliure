@@ -75,3 +75,29 @@ body[data-mode=preview] #roadBoard{display:none}
 @keyframes hazardPulse{50%{opacity:.45}}
 @media (max-width:760px){#hazard{top:100px;font-size:12px;padding:7px 12px 7px 9px}}
 @media (prefers-reduced-motion:reduce){#hazard svg{animation:none!important}}
+
+/* Garatge: tres botons a la portada i tots els vehicles a dins */
+#cars{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cars #openGarage .showroom svg{width:52px;height:52px;color:var(--gold)}
+#fleet h3{margin:20px 0 8px;font:700 11px Inter;letter-spacing:1.3px;text-transform:uppercase;color:#a7afbb}
+.fleetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#content .fleetGrid button{display:grid;justify-items:center;align-content:end;gap:6px;min-width:0;height:auto;margin:0;padding:9px 6px 10px;border:1px solid #ffffff21;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--paint) 13%,#262b34),#171a20 72%);color:#f4f1e8}
+#content .fleetGrid button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+#content .fleetGrid button[aria-pressed=true] b{color:var(--gold)}
+.fleetGrid .showroom{display:grid;place-items:center;width:100%;height:58px}
+.fleetGrid img{display:block;max-width:100%;max-height:58px;object-fit:contain;filter:drop-shadow(0 5px 3px #0108119c)}
+.fleetGrid .carText{justify-items:center;text-align:center}
+.fleetGrid .carText b{font-size:16px}
+#content #fleet>.primary{width:100%;margin-top:16px}
+#content .carAngles:has(button:nth-child(4)[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-model=moto] .vehicleSkin{background:url(moto-top.webp?v=90) center/contain no-repeat}
+[data-model=enduro] .vehicleSkin{background:url(enduro-top.webp?v=90) center/contain no-repeat}
+#vehicleInfo:is([data-model=moto],[data-model=enduro]) .vehicleSkin{width:62px;height:52px;transform:none;background-image:url(moto-hero.webp?v=90)}
+#vehicleInfo[data-model=enduro] .vehicleSkin{background-image:url(enduro-hero.webp?v=90)}
+@media (max-width:600px){
+ #cars #openGarage .showroom svg{width:34px;height:34px}
+ #cars button{height:92px!important;flex-direction:column;justify-content:center;gap:3px!important;padding:6px 4px!important}
+ #cars .showroom{width:auto!important;height:44px}#cars .showroom img{max-height:44px}
+ #cars .carText{justify-items:center;text-align:center;gap:2px}#cars button:before{display:none}
+ #cars .carText b{font-size:14px}.fleetGrid .carText b{font-size:14px}
+}

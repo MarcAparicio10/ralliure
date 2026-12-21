@@ -15,15 +15,16 @@ function carGL(canvas,detail){
  attribute vec3 P,N,C;
  attribute float M;
  uniform vec4 pose;uniform float mirror;
- uniform vec2 zoom;
+ uniform vec2 zoom,lean;
  varying vec3 norm,albedo,view,pos;
  varying float mat,z;
  vec3 camera(vec3 p){
+   p.xz=vec2(lean.x*p.x+lean.y*p.z,lean.x*p.z-lean.y*p.x);
    vec2 q=mat2(pose.x,pose.y,-pose.y,pose.x)*p.xy;
    return vec3(q.x,p.z*pose.w-q.y*pose.z,q.y*pose.w+p.z*pose.z);
  }
  void main(){
-   vec3 p=camera(vec3(P.xy,P.z*(1.-2.*mirror))-vec3(0.,0.,.65));
+   vec3 p=camera(vec3(P.xy,P.z*(1.-2.*mirror)))-vec3(0.,.65*pose.w,.65*pose.z);
    float w=1.-p.z/12.;
    gl_Position=vec4(p.xy*zoom,-p.z*.22,w);
    view=vec3(0.,0.,12.)-p;
@@ -122,7 +123,7 @@ function carGL(canvas,detail){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0)
  const mirror=gl.getUniformLocation(program,'mirror')
  gl.uniform1f(gl.getUniformLocation(program,'outdoor'),detail?0:1)
- const pose=gl.getUniformLocation(program,'pose'),zoom=gl.getUniformLocation(program,'zoom')
+ const pose=gl.getUniformLocation(program,'pose'),zoom=gl.getUniformLocation(program,'zoom'),tip=gl.getUniformLocation(program,'lean')
  const attrs=['P','N','C','M'].map(name=>gl.getAttribLocation(program,name))
  const meshes=new Map()
  function material(c){
@@ -132,6 +133,7 @@ function carGL(canvas,detail){
   if([0x858b96,0x454954,0xc79440,0xd4d8df,0xd6dae1].includes(c))return 2
   if(c===0x141920)return detail?7:5
   if([0x780919,0x640916,0x8f0616,0xc10821,0x8297aa,0x72899a,0xff9525,0xa3b8c2].includes(c))return 6
+  if(c===0xe9ece8||c===0xf0b51d)return 4
   if([0x151619,0x1d1e22,0x21232a,0x191b21,0x111316,0x18191b,0x101217].includes(c))return 4
   if([0x525d6d,0x616d7f,0x59606b,0x89949e,0xecebf0,0xdde1e7,0x9097a1].includes(c))return 2
   if([0x465964,0x1b50bb,0x2b4461,0x273c51,0x152536].includes(c))return 0
@@ -189,7 +191,7 @@ function carGL(canvas,detail){
   }
   meshes.set(id,{buf,ibo,small,count:faces.length*3})
  }
- return (id,yaw,t)=>{
+ return (id,yaw,t,lean=0)=>{
   if(!meshes.has(id))upload(id)
   const {buf,ibo,small,count}=meshes.get(id)
   gl.bindBuffer(gl.ARRAY_BUFFER,buf)
@@ -197,6 +199,7 @@ function carGL(canvas,detail){
   gl.viewport(0,0,canvas.width,canvas.height)
   const s=carScale(id,detail,t)
   gl.uniform2f(zoom,s,s*canvas.width/canvas.height)
+  gl.uniform2f(tip,Math.cos(lean),Math.sin(lean))
   gl.uniform4f(pose,Math.cos(yaw),Math.sin(yaw),t,Math.sqrt(1-t*t))
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   if(ibo)gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo)
@@ -222,21 +225,21 @@ function createCarView(parent,detail=false){
  parent.append(canvas)
  let args
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();replace();if(args)fallback(...args)},{once:true})
- return (id,yaw,tilt,width)=>{
+ return (id,yaw,tilt,width,lean=0)=>{
   if(!draw)return fallback(id,yaw,tilt,width)
   args=[id,yaw,tilt,width]
   if(!detail)canvas.style.width=canvas.style.height=width+'px'
-  const key=id+':'+Math.round(yaw*190)+':'+Math.round(tilt*130)
+  const key=id+':'+Math.round(yaw*190)+':'+Math.round(tilt*130)+':'+Math.round(lean*120)
   if(key===previous&&!detail)return
   previous=key
-  try{draw(id,yaw,tilt)}catch{replace();fallback(...args)}
+  try{draw(id,yaw,tilt,lean)}catch{replace();fallback(...args)}
  }
 }
 let stageCar,drawCar,spin=0,contactLayer
 // Project each contact patch with the same lens as the bodywork.
 function garageShadow(id,yaw,t){
  const g=contactLayer.getContext('2d')
- const [axle,x,front,back]=({yaris:[1.28,.8,2.1,1.9],delta:[1.24,.79,2.07,1.82],subaru:[1.26,.78,2.24,2.1],evo:[1.255,.78,2.21,2.14],four:[1.44,.88,2.324,2.636]})[id]||[1.48,.86,2.49,2.49]
+ const [axle,x,front,back]=({yaris:[1.28,.8,2.1,1.9],delta:[1.24,.79,2.07,1.82],subaru:[1.26,.78,2.24,2.1],evo:[1.255,.78,2.21,2.14],four:[1.44,.88,2.324,2.636],moto:[.71,.055,.95,.9],enduro:[.74,.05,1,.95]})[id]||[1.48,.86,2.49,2.49]
  const C=Math.cos(yaw),S=Math.sin(yaw),cos=Math.sqrt(1-t*t)
  const project=(a,b)=>{
   const X=C*a-S*b,Y=S*a+C*b,k=carScale(id,true,t)*240/(1-(Y*cos-.65*t)/12)
@@ -259,7 +262,8 @@ function garageShadow(id,yaw,t){
  }
 }
 function inspectCar(){
- const id=browseMode==='four'?'four':document.body.dataset.car
+ let id=['car','rally'].includes(browseMode)?document.body.dataset.car:browseMode
+ const name=()=>isBike(id)||id==='four'?models[id]:models.car
  cancelAnimationFrame(spin)
  if(!stageCar){
   stageCar=document.createElement('div');stageCar.id='stageCar'
@@ -268,11 +272,11 @@ function inspectCar(){
   stageCar.append(contactLayer)
   drawCar=createCarView(stageCar,true)
  }
- const graphite=id==='models'
+ let graphite=id==='models'
  stageCar.classList.toggle('graphite',graphite)
  let yaw=graphite?-2.48:2.377,pitch=graphite?.34:.165,touch,closeup=false,selected=-1
- modal('Garatge','<div id="displayCar"><button id="enlargeCar" aria-pressed="false" aria-label="Amplia el cotxe">＋</button></div><div class="carAngles"><button>Frontal</button><button>Perfil</button><button>Posterior</button><button>Llanda</button><button>Zenital</button></div><p class="rotateHint" aria-live="polite">Arrossega per girar el cotxe i ajustar la inclinació.</p>')
- $('heading').textContent=id==='four'?models.four:models.car
+ modal('Garatge','<div id="displayCar"><button id="enlargeCar" aria-pressed="false" aria-label="Amplia el cotxe">＋</button></div><div class="carAngles"><button>Frontal</button><button>Perfil</button><button>Posterior</button><button>Llanda</button><button>Zenital</button></div><p class="rotateHint" aria-live="polite">Arrossega per girar el vehicle i ajustar la inclinació.</p>')
+ $('heading').textContent=name()
  $('displayCar').append(stageCar)
  stageCar.setAttribute('role','img');stageCar.setAttribute('aria-label',$('heading').textContent)
  const angles=document.querySelectorAll('.carAngles button')
@@ -314,10 +318,22 @@ function inspectCar(){
   btn.textContent='＋'
   btn.setAttribute('aria-pressed','false')
   btn.setAttribute('aria-label',i===3?'Amplia la llanda':'Amplia el cotxe')
-  const caption=i===3?(id==='yaris'?'Llanda forjada negra · Pinça vermella i disc perforat':'Llanda davantera · Arrossega per girar-la.'):'Arrossega per girar el cotxe i ajustar la inclinació.'
+  const caption=i===3?(id==='yaris'?'Llanda forjada negra · Pinça vermella i disc perforat':'Llanda davantera · Arrossega per girar-la.'):'Arrossega per girar el vehicle i ajustar la inclinació.'
   document.querySelector('#content .rotateHint').textContent=caption
   stageCar.setAttribute('aria-label',$('heading').textContent+(i===3?', '+caption:''))
   redraw()
  })
+ // Another vehicle chosen from the list below the stage.
+ function show(next){
+  id=next;graphite=id==='models';selected=-1;closeup=false
+  stageCar.classList.toggle('graphite',graphite)
+  yaw=graphite?-2.48:2.377;pitch=graphite?.34:.165
+  angles[3].hidden=isBike(id)
+  $('heading').textContent=name();stageCar.setAttribute('aria-label',name())
+  $('modal').scrollTo({top:0,behavior:'smooth'})
+  redraw()
+ }
+ angles[3].hidden=isBike(id)
+ $('content').append(fleet(show))
  paint()
 }

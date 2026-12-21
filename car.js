@@ -3,6 +3,7 @@ function rimRadius(id){
 }
 function rallyMesh(id,detail=false){
  if(id.startsWith('wheel-'))return sculptCar(detail,null,null,id.slice(6))
+ if(isBike(id))return motoMesh(id,detail)
  if(id==='yaris')return sculptCar(detail)
  if(id==='modelx'||id==='models')return sculptCar(detail,id)
  return sculptCar(detail,null,id)
@@ -495,6 +496,6 @@ function createCarRaster(parent,detail=false){
 }
 function carScale(id,detail,t){
  if(id.startsWith('wheel-'))return .514/rimRadius(id.slice(6))
- const scale=({subaru:.375,evo:.375,delta:.414,yaris:.402,four:.325})[id]||.328
+ const scale=({subaru:.375,evo:.375,delta:.414,yaris:.402,four:.325,moto:.54,enduro:.47})[id]||.328
  return scale*(detail?Math.min(1,.50/Math.max(.01,t)):.704)
 }

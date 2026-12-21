@@ -1,4 +1,4 @@
-const models={car:'Toyota GR Yaris',moto:'Ducati Panigale V2',enduro:'KTM 300 EXC',four:'Range Rover Vogue L322 · 2007',rally:'Toyota GR Yaris'}
+const models={car:'Toyota GR Yaris',moto:'Moto esportiva',enduro:'Moto d’enduro',four:'Range Rover Vogue L322 · 2007',rally:'Toyota GR Yaris'}
 const labels={road:'Trams',car:'Cotxe',moto:'Moto',rally:'Ral·li Catalunya',enduro:'Enduro',four:'Tot terreny 4×4'}
 const routeColor='#ffd137'
 const symbols={
@@ -8,6 +8,7 @@ const symbols={
  rally:'M4 21V4q4-3 8 0t8 0v11q-4 3-8 0t-8 0m4-12v11m8-9v11M4 9q4-3 8 0t8 0M12 4v11',
  enduro:'M2 19 8 7l4 7m-2 5 7-15 6 15H2m12-9 3 2 2-2',
  four:'M2 17V9l3-5h10l3 5 4 2v6h-2M5 17H2m6 0h7M3 9h15M10 4v10M8 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0zm12 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z',
+ garage:'M2 21V9l10-6 10 6v12M6 21v-9h12v9M6 15h12M6 18h12',
  arrow:'M5 12h14m-6-6 6 6-6 6', upload:'M4 15v5h16v-5M12 15V4m-5 5 5-5 5 5'
 }
 let rideMode='car',browseMode='car',roadMode='car'
@@ -52,16 +53,61 @@ function chooseCar(id){
   marker?.getElement()?.firstElementChild?.setAttribute('aria-label',models.car)
   $('pilot').setAttribute('aria-label',models.car);terrain.refresh()
  }
- for(const b of $('cars').children)b.setAttribute('aria-pressed',String(b.dataset.choice===key))
+ recentCars()
+}
+function carButton([id,brand,model,color],pick){
+ const b=document.createElement('button')
+ b.type='button';b.dataset.choice=id;b.style.setProperty('--paint',color)
+ b.innerHTML='<span class="showroom"><img alt="" src="'+id+'-hero.webp?v=27"></span><span class="carText"><small>'+brand+'</small><b>'+model+'</b></span>'
+ b.onclick=()=>pick(id)
+ return b
+}
+function keepCar(id){chooseCar(id);try{localStorage.setItem('ralliure-car',id)}catch{}}
+// How much each car has been driven lately: every route entered counts one, halving each fortnight.
+function carUse(){
+ try{const u=JSON.parse(localStorage.getItem('ralliure-cars-used'));return u&&typeof u==='object'?u:{}}catch{return {}}
+}
+const usedLately=u=>u&&u.n>0?u.n*.5**(Math.max(0,Date.now()-u.t)/12096e5):0
+function countCar(id){
+ const use=carUse();use[id]={n:usedLately(use[id])+1,t:Date.now()}
+ try{localStorage.setItem('ralliure-cars-used',JSON.stringify(use))}catch{}
+}
+// Three buttons: the garage, and the two cars driven most lately. The chosen car always shows.
+function recentCars(){
+ const use=carUse(),now=document.body.dataset.car
+ const top=[...raceCars].sort((p,q)=>usedLately(use[q[0]])-usedLately(use[p[0]])).slice(0,2)
+ if(!top.some(c=>c[0]===now))top[1]=raceCars.find(c=>c[0]===now)||top[1]
+ const door=document.createElement('button')
+ door.type='button';door.id='openGarage';door.style.setProperty('--paint','#ffd137')
+ door.innerHTML='<span class="showroom">'+icon(symbols.garage,1.4)+'</span><span class="carText"><small>'+raceCars.length+' cotxes</small><b>Garatge</b></span>'
+ door.onclick=()=>inspectCar()
+ $('cars').replaceChildren(door,...top.map(c=>{
+  const b=carButton(c,id=>{keepCar(id);$('cars').querySelector('[data-choice="'+id+'"]')?.focus({preventScroll:true})})
+  b.setAttribute('aria-pressed',String(c[0]===now));return b
+ }))
+}
+// Every vehicle, inside the garage: choosing one shows it on the stage and makes it yours.
+function fleet(show){
+ const box=document.createElement('div');box.id='fleet'
+ const others=[['four','4×4','Range Rover L322','#a8afb8'],['moto','Moto','Esportiva','#ffbf1f'],['enduro','Moto','Enduro','#12a39b']]
+ const mark=()=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.choice===(raceCars.some(c=>c[0]===b.dataset.choice)?['car','rally'].includes(browseMode)&&document.body.dataset.car:browseMode)))}
+ for(const [title,list] of [['Cotxes',raceCars],['4×4 i motos',others]]){
+  const h=document.createElement('h3'),g=document.createElement('div')
+  h.textContent=title;g.className='fleetGrid'
+  g.append(...list.map(c=>carButton(c,id=>{
+   if(raceCars.some(k=>k[0]===id)){if(!['car','rally'].includes(browseMode))showCategory('car');keepCar(id)}
+   else showCategory(id)
+   mark();show(id)
+  })))
+  box.append(h,g)
+ }
+ mark()
+ const done=document.createElement('button')
+ done.type='button';done.className='primary';done.textContent='Fet';done.onclick=()=>$('modal').close()
+ box.append(done)
+ return box
 }
 function initCars(){
- for(const [id,brand,model,color] of raceCars){
-  const b=document.createElement('button')
-  b.dataset.choice=id;b.style.setProperty('--paint',color)
-  b.innerHTML='<span class="showroom"><img alt="" src="'+id+'-hero.webp?v=27"></span><span class="carText"><small>'+brand+'</small><b>'+model+'</b></span>'
-  b.onclick=()=>{chooseCar(id);try{localStorage.setItem('ralliure-car',id)}catch{}}
-  $('cars').append(b)
- }
  let id
  try{id=localStorage.getItem('ralliure-car')}catch{}
  chooseCar(id)
@@ -69,7 +115,7 @@ function initCars(){
 
 function initGarage(){
  initCars()
- $('inspect').onclick=inspectCar
+ $('inspect').onclick=()=>inspectCar()
  document.querySelectorAll('button.brand').forEach(button=>button.onclick=goHome)
  $('coach').onclick=()=>coachPage(index)
  $('modal').addEventListener('close',()=>{if(!$('modal').open&&$('tipNotice')){hush();$('content').replaceChildren()}})
@@ -113,7 +159,7 @@ function routeCard(v){
 }
 function showCategory(key){
  browseMode=key
- $('inspection').hidden=!['car','rally','four'].includes(key)
+ $('inspection').hidden=['car','rally'].includes(key)
  $('cars').hidden=!['car','rally'].includes(key)
  $('vehicleInfo').dataset.model=key
  $('model').textContent=models[key]
@@ -163,6 +209,7 @@ function enterRoute(v,key){
  closeGarage()
  const changed=rideMode!==key||r!==v
  rideMode=key
+ if(key==='car'||key==='rally'){countCar(document.body.dataset.car);recentCars()}
  try{localStorage.setItem('revolt-catalog',key)}catch{}
  if(changed)select(v)
 }

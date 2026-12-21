@@ -314,14 +314,26 @@ function createTerrain(){
   const k=scale/Math.max(.09,d)
   return [cx+u*k,cy+(v*tilt-Z*vertical)*k,d]
  }
+ // 1 when the camera sees the point, 0 when the relief stands in between.
+ let eye=[0,0,0],viewpoint=0
+ function seen(x,y,e){
+  const dx=x-eye[0],dy=y-eye[1],D=Math.hypot(dx,dy)*unit
+  if(D<150)return 1
+  const n=Math.min(20,Math.ceil(D/45)),stop=1-38/D,free=2.5+D*.004
+  let over=0
+  for(let i=1;i<=n;i++){
+   const f=.1+(stop-.1)*i/n,t=height(eye[0]+dx*f,eye[1]+dy*f)-(eye[2]+(e-eye[2])*f)
+   if(t>over)over=t
+  }
+  return over<=free?1:Math.max(0,1-(over-free)/4)
+ }
  function screen(p){
   const [x,y,d]=project(p)
   return d<.12?[-1000,-1000]:[x,y]
  }
  function camera(){
   w=road.clientWidth;h=road.clientHeight
-  const moving=mode==='play'||mode==='gps'
-  pixel=Math.min(perf.saver?1:devicePixelRatio,2,Math.sqrt((moving?1150000:2200000)/(w*h)))*(moving?perf.scale:Math.max(.8,perf.scale))
+  pixel=Math.min(perf.saver?1:devicePixelRatio,2,Math.sqrt(1300000/(w*h)))*perf.scale
   const W=Math.round(w*pixel),B=Math.round(h*pixel)
   if(road.width!==W||road.height!==B){road.width=ribbon.width=W;road.height=ribbon.height=B}
   for(const g of [ctx,ink]){g.setTransform(pixel,0,0,pixel,0,0);g.lineJoin=g.lineCap='round'}
@@ -359,6 +371,9 @@ function createTerrain(){
    sky.style.transform='translateX('+Math.round(Math.sin(angle)*11)+'%)'
    scale=Math.min(11.25,Math.max(3,Math.min(w,h)/(wide?63:44)))*zoomDrive
    inv=scale/(h*focal)
+   const ve=1/(inv*(cos+tilt*tilt/cos))
+   eye=[origin[0]+S*ve/unit,origin[1]+C*ve/unit,origin[2]+ve*tilt/vertical]
+   viewpoint=visual+zoomDrive*1e4+(fine?1e6:0)
    return
   }
   inv=0;cos=Math.sqrt(1-tilt*tilt);vertical=1.68*cos
@@ -464,11 +479,15 @@ function createTerrain(){
   g.lineCap='round'
   const stroke=(x,y,X,Y,r,col)=>{g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.lineWidth=r;g.strokeStyle=col;g.stroke()}
   const tilt=(rnd()-.5)*12
-  stroke(80,176,80+tilt,58,8,'#312a20')
-  stroke(78,176,78+tilt,58,2,'#907357')
-  if(!shrub)for(let k=0;k<8;k++){
-   const j=114+12*rnd(),dx=(k%2?1:-1)*rnd()*45
-   stroke(80+tilt*.46,j,80+dx,j-rnd()*44,2.1,'#443a2d')
+  // Trunk only up to where the leaves hide it; shrubs have none in sight.
+  const crownAt=shrub?150:fir?70:oak?95:70,lean=t=>80+tilt*(176-t)/118
+  if(!shrub){
+   for(let t=176;t>crownAt;t-=6)stroke(lean(t),t,lean(t-6),t-6,fir?4.5+(t-60)*.035:5+(t-60)*.04,'#312a20')
+   stroke(lean(174)-1.6,174,lean(crownAt)-1.2,crownAt,1.6,'#8a6f55')
+   if(!fir&&!oak)for(let k=0;k<5;k++){
+    const x=80+(k-2)*15+rnd()*6
+    stroke(lean(126),126+k%2*6,(lean(126)+x)/2,104,3.4,'#33291f');stroke((lean(126)+x)/2,104,x,78,2.3,'#33291f')
+   }
   }
   const clusters=[]
   for(let j=0;j<(fir?84:60);j++){
@@ -476,7 +495,6 @@ function createTerrain(){
    let x=80+tilt*(1-h)+Math.cos(t)*span*(.54+.46*rnd()),y=fir?23+127*h:28+h*(oak?111:65)
    if(shrub)y=94+h*70
    const r=fir?5+h*7.5:9+rnd()*15
-   if(!fir&&j%3===0)stroke(80,shrub?172:140,x,y,3,'#392c21')
    clusters.push({x,y,r,d:Math.sin(t)})
   }
   clusters.sort((a,b)=>a.d-b.d)
@@ -490,6 +508,17 @@ function createTerrain(){
    }
   }
   return crowns[i]=c
+ }
+ // The same tree behind more and more air: colour fades with distance, never opacity.
+ const hazed=new Map()
+ function treeAt(i,level){
+  if(!level)return crown(i)
+  const key=i*4+level
+  if(hazed.has(key))return hazed.get(key)
+  const c=document.createElement('canvas');c.width=96;c.height=115
+  const g=c.getContext('2d');g.drawImage(crown(i),0,0,96,115)
+  g.globalCompositeOperation='source-atop';g.fillStyle=['','#9fbcc02e','#adc6c950','#bccfcd78'][level];g.fillRect(0,0,96,115)
+  hazed.set(key,c);return c
  }
 
  function makeSky(){
@@ -597,11 +626,11 @@ function createTerrain(){
     const slope=height(q[0],q[1])-p[2]
     const b=slope>.36&&type<4?type:4+type%4
     if((v>>>20)%4!==0)terrain.push([d,u,h0,k*(2.5+f*3.1),b,false])
-    if(((v>>>17)&7)<3){
+    if(((v>>>17)&7)<1){
      const n=side*(dist+1.6+f*5.8),z=[p[0]+nx*n,p[1]+ny*n,p[2]]
      z[2]=Math.min(p[2]+2.7,Math.max(p[2]-1.7,height(z[0],z[1])))
      const [a,b,r]=project(z)
-     if(r>.32)terrain.push([r,a,b,k*(4+f*6.7),12+((v>>>24)&3),true])
+     if(r>.32)terrain.push([r,a,b,k*(1.6+f*2.2),12+((v>>>24)&3),true])
     }
    }
   }
@@ -658,15 +687,32 @@ function createTerrain(){
    if(data[m+2]>data[m+1]+6||green<0&&!meadow&&data[m+1]-data[m+2]<38||grass&&r()>(meadow?(green>=16?.49:.168):.025))continue
    if(routeCells.has(keyFor(Math.floor(x*6),Math.floor(y*6)))||dropCells.has(keyFor(Math.floor(x*6),Math.floor(y*6))))continue
    if(clearings.some(c=>Math.abs(c[0]-x)<.55&&Math.abs(c[1]-y)<.55&&Math.hypot(c[0]-x,c[1]-y)*unit<c[2]))continue
-   const e=height(x,y)
+   let e=height(x,y)
    if(e<2||e>2270)continue
-   const shrub=(grass&&r()<.49)||e>1980||r()<.104
+   // An open wood: about half of the possible spots, and fewer still beside the road.
+   const [gap,level]=besideRoad(x,y),keep=r()
+   if(keep>(gap<45?.34:gap<110?.46:.56))continue
+   const shrub=(grass&&r()<.49)||e>1980||r()<.104||gap<roadHalf()+13
    const type=shrub?3:e>1150||r()<.14?0:r()>.43?1:2
-   const size=shrub?4+r()*6:type===2?10+r()*7:13+r()*10
+   const size=shrub?3+r()*4:type===2?8+r()*6:10+r()*8
+   // Clear of the asphalt and its verge, crown included, and standing at the level of the road.
+   if(gap<roadHalf()+3.5+size*.48)continue
+   if(gap<60)e=level+(e-level)*sat((gap-roadHalf()-4)/45)
    list.push([x,y,e,size,type*4+(r()*4|0),r()])
   }
   if(forestCells.size>1550)forestCells.delete(forestCells.keys().next().value)
   forestCells.set(key,list);return list
+ }
+ // Distance to the nearest point of the route (metres, up to about 110) and its height.
+ const roadGrid=new Map()
+ function besideRoad(x,y){
+  const X=Math.floor(x),Y=Math.floor(y)
+  let best=4,z=0
+  for(let j=Y-1;j<=Y+1;j++)for(let i=X-1;i<=X+1;i++)for(const p of roadGrid.get(keyFor(i,j))||[]){
+   const d=(p[0]-x)**2+(p[1]-y)**2
+   if(d<best){best=d;z=p[2]}
+  }
+  return [Math.sqrt(best)*unit,z]
  }
  function scenery(){
   if(!texture?.data||!inv){for(const j of sightJobs)j.draw();return}
@@ -683,26 +729,59 @@ function createTerrain(){
     if(d<.31||u< -114||u>w+114||v<12||v>h+195)continue
     const size=Math.min(235,p[3]*scale/d)
     if(size<3||u<-size*.58||u>w+size*.58||v>h+size)continue
-    const opacity=Math.min(1,(spread-depth)/(spread*.56))*(1-.67*sat((depth/spread-p[5]*.52)/.36))
-    if(opacity>.044)trees.push([u,v,size,opacity,p[4],depth])
+    let opacity=sat((spread*(.6+.4*p[5])-depth)/(spread*.06))
+    if(opacity<=.04)continue
+    if(depth>70){
+     // Lines of sight change slowly: each tree looks again every few metres.
+     if(!(Math.abs(p[7]-viewpoint)<5+p[5]*4)){p[6]=seen(p[0],p[1],p[2]+p[3]*.75);p[7]=viewpoint}
+     opacity*=p[6]
+    }
+    if(opacity>.04)trees.push([u,v,size,opacity,p[4],depth,p])
    }
   }
   trees.sort((a,b)=>b[5]-a[5])
   ink.save()
   const cut=Math.max(0,trees.length-Math.min(perf.trees,gpu||mode==='paused'?1580:1040))
   let job=0
+  frontTrees=[]
+  const wide=32,cols=roadColumns(wide),taken=new Map()
+  // Does the tree stand between the camera and a farther stretch of road (or a tree that does)?
+  function ahead(x,y,s,dep){
+   const from=Math.floor((x-s*.36)/wide),to=Math.floor((x+s*.36)/wide),top=y-s*.93
+   let hit=false
+   for(let c=from;c<=to&&!hit;c++){
+    const t=taken.get(c);if(t&&top<t[1]&&y>t[0]){hit=true;break}
+    for(const q of cols.get(c)||[])if(q[1]>dep+7&&q[2]>top&&q[2]<y+2){if(q[3])return 2;hit=true}
+   }
+   if(hit)for(let c=from;c<=to;c++){const t=taken.get(c);if(t){t[0]=Math.min(t[0],top);t[1]=Math.max(t[1],y)}else taken.set(c,[top,y])}
+   return hit
+  }
   for(let j=cut;j<trees.length;j++){
-   const [x,y,s,o,k,dep]=trees[j]
+   const [x,y,s,full,k,dep,own]=trees[j],level=Math.min(3,Math.floor(4*sat((dep-90)/spread)))
    while(job<sightJobs.length&&sightJobs[job].depth>dep){ink.globalAlpha=1;sightJobs[job++].draw()}
    if(sightBoxes.length&&sightBoxes.some(b=>dep>b.depth-b.clear&&x>b.x0-s*.3&&x<b.x1+s*.3&&y-s*.5>b.y0&&y-s*.9<b.y1))continue
+   // Trees that would hide the next bends are left out; others stand in front of farther legs.
+   const over=ahead(x,y,s,dep)
+   // …fading gently while moving.
+   const aim=over===2?0:1,was=own[8]??aim
+   own[8]=mode==='paused'?aim:was+Math.max(-.09,Math.min(.09,aim-was))
+   if(own[8]<.03)continue
+   const o=full*own[8]
    ink.globalAlpha=o
    if(s>18){
     ink.drawImage(shadeTree(),x-.49*s,y-.148*s,1.415*s,.37*s)
    }
-   ink.drawImage(crown(k),x-s*.46,y-s*.96,s*.92,s*1.07)
+   if(over===true){frontTrees.push([x,y,s,o,k,level]);continue}
+   ink.drawImage(treeAt(k,level),x-s*.46,y-s*.96,s*.92,s*1.07)
   }
   ink.globalAlpha=1
   while(job<sightJobs.length)sightJobs[job++].draw()
+  ink.restore()
+ }
+ let frontTrees=[]
+ function treesInFront(){
+  ink.save()
+  for(const [x,y,s,o,k,level] of frontTrees){ink.globalAlpha=o;ink.drawImage(treeAt(k,level),x-s*.46,y-s*.96,s*.92,s*1.07)}
   ink.restore()
  }
  // Draw nearby building footprints back to front, at estimated roof heights.
@@ -748,7 +827,7 @@ function createTerrain(){
  const sat=x=>Math.max(0,Math.min(1,x))
  let spine=[]
  function buildRoad(){
-  spine=[];forestCells.clear();routeCells.clear();dropCells.clear()
+  spine=[];forestCells.clear();routeCells.clear();dropCells.clear();roadGrid.clear()
   if(!ride.length)return
   const samples=[]
   for(let i=0;i<ride.length;i++){
@@ -776,6 +855,7 @@ function createTerrain(){
    const m=i===samples.length-2?(.5*(a.len+Math.floor((a.len-.00001)/6)*6)):Math.min(i*3,a.len)
    spine.push({p,m,nx:-y/l/unit,ny:x/l/unit})
   }
+  for(const {p} of spine){const k=keyFor(Math.floor(p[0]),Math.floor(p[1])),l=roadGrid.get(k);if(l)l.push(p);else roadGrid.set(k,[p])}
   // Keep the first metres of a drop free of trees, so that the drop can be seen.
   if(routeDrops().length)for(const t of spine)for(const side of [-1,1])if(dropAt(t.m,side))
    for(const d of [9,15,21,27])dropCells.add(keyFor(Math.floor((t.p[0]+t.nx*d*side)*6),Math.floor((t.p[1]+t.ny*d*side)*6)))
@@ -789,7 +869,13 @@ function createTerrain(){
    q.bank=Math.max(-7,Math.min(7,(right-left)*.46))
    // Positive bend turns to the right in local tile coordinates.
    q.camber=-bend*.024
+   const out=(roadHalf()+6.5)
+   q.rise=[-1,1].map(s=>height(q.p[0]+q.nx*out*s,q.p[1]+q.ny*out*s)-q.p[2])
   }
+  const rises=spine.map(q=>q.rise)
+  spine.forEach((q,i)=>{
+   q.rise=[0,1].map(s=>{let t=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(spine.length-1,i+3);j++){t+=rises[j][s];n++}return t/n})
+  })
 
  }
  function roadPose(m){
@@ -855,15 +941,21 @@ function createTerrain(){
   if(/^(BV|BP|GIV|GIP|TV|TP|LV|LP)-\d+/.test(ref)||ref==='')return 6.1
   return 6.75
  }
- function paintRoad(){
-  const trail=isTrail(),start=Math.max(0,Math.floor((visual-235)/3)),stop=Math.min(spine.length,Math.ceil((visual+660)/3))
-  const half=roadHalf(),f=half/7.45
-  const sections=[]
+ let roadNow=[]
+ function inSight(q,i){
+  if(!(Math.abs(q.at-viewpoint)<2+i%4)){q.vis=seen(q.p[0],q.p[1],q.p[2]+1)>=.5;q.at=viewpoint}
+  return q.vis
+ }
+ // Every stretch of the route the camera can see: ahead, behind, and the other legs of a hairpin.
+ function roadSections(){
+  const half=roadHalf(),sections=roadNow=[]
+  const start=Math.max(0,Math.floor((visual-1500)/3)),stop=Math.min(spine.length,Math.ceil((visual+2100)/3))
   let run=null
   for(let i=start;i<stop;i++){
    const {p,nx,ny,m,bend}=spine[i],a=project(p)
    const [x,y,d]=a
-   if(d<.225||d>7.8||x< -220||x>w+220||y>h+235||y< -40){run=null;continue}
+   const reach=half*1.7*scale/Math.max(.2,d),depth=-(S*(p[0]-origin[0])+C*(p[1]-origin[1]))*unit
+   if(d<.2||d>6.9||x< -220-reach||x>w+220+reach||y>h+235+reach||y< -40||depth>70&&!inSight(spine[i],i)){run=null;continue}
    if(!run){run=[];sections.push(run)}
    const k=scale/d,camber=spine[i].camber
    // Exact perspective for an entire banked cross section. Denominator
@@ -871,8 +963,22 @@ function createTerrain(){
    const du=(C*nx-S*ny)*unit,dv=(S*nx+C*ny)*unit
    const dd=-inv*(dv*cos+camber*tilt)
    const dx=du*k-(x-cx)*dd/d,dy=(dv*tilt-vertical*camber)*k-(y-cy)*dd/d
-   run.push({x,y,d,m,bend,k,i,dx,dy,dr:dd/d})
+   run.push({x,y,d,m,bend,k,i,dx,dy,dr:dd/d,depth})
   }
+  // No floating scraps: a far stretch shows only if a fair length of it is in sight.
+  roadNow=sections.filter(l=>l.length>9||l[0].depth<140||l.at(-1).depth<140)
+ }
+ function roadColumns(wide){
+  const cols=new Map()
+  for(const line of roadNow)for(const {x,y,k,depth,m} of line){
+   if(depth<25)continue
+   const r=Math.min(400,roadHalf()*k)
+   for(let c=Math.floor((x-r*.6)/wide);c<=Math.floor((x+r*.6)/wide);c++){let l=cols.get(c);if(!l)cols.set(c,l=[]);l.push([y,depth,y+roadHalf()*k*tilt,m>visual-40&&m<visual+420])}
+  }
+  return cols
+ }
+ function paintRoad(){
+  const trail=isTrail(),half=roadHalf(),f=half/7.45,sections=roadNow
   ink.save()
   function offset(p,r,z=0){
    const f=inv*tilt*z/p.d
@@ -921,7 +1027,9 @@ function createTerrain(){
    if(Math.max(a,b)<.94)continue
    const x=(half+1.79)*side
    const raw=t=>.79+Math.min(4.4,Math.max(0,t-.94)*.902)
-   const highA=sat((a-.94)*1.34)*raw(a),highB=sat((b-.94)*1.34)*raw(b)
+   const ground=t=>Math.max(0,spine[t.i].rise[side>0?1:0]+.25)
+   const highA=Math.min(ground(p),sat((a-.94)*1.34)*raw(a)),highB=Math.min(ground(q),sat((b-.94)*1.34)*raw(b))
+   if(highA+highB<.3)continue
    const bright=side*sunward<0
    function rock(v,z){
     const shift=.76*Math.sin(.169*v.i)+.19*Math.sin(v.i*.731)
@@ -943,7 +1051,7 @@ function createTerrain(){
    if(!perf.saver&&p.k>2.65&&highA>1.28){
     const l=p.k*(3.46+.94*Math.sin(.37*p.i))
     if(p.i%5!==1)ink.drawImage(roadside(p.i%8),A[0]-.52*l,A[1]-.49*l,l,l*.59)
-    if(p.i%3===0)ink.drawImage(crown(12+(p.i%4)),D[0]-.57*l,D[1]-l*1.1,l*1.24,l*1.32)
+    if(p.i%9===0)ink.drawImage(crown(12+(p.i%4)),D[0]-.57*l,D[1]-l*1.1,l*1.24,l*1.32)
    }
    facet(A,B,offset(q,x-.82*side),offset(p,x-.82*side),'#1417136a')
   }
@@ -1179,8 +1287,6 @@ function createTerrain(){
   if(!list.length||!driving||!gpu)return
   const car=roadPose(visual).p,shown=[]
   // The camera's own position, so a label shows only when its model is in sight.
-  const ve=inv>0?1/(inv*(cos+tilt*tilt/cos)):0
-  const eye=[origin[0]+S*ve/unit,origin[1]+C*ve/unit,origin[2]+ve*tilt/vertical]
   for(const q of list){
    const dx=(q.x-car[0])*unit,dy=(q.y-car[1])*unit,dist=Math.hypot(dx,dy)
    if(dist>(q.t==='peak'||q.t==='lake'?4200:2600))continue
@@ -1189,7 +1295,7 @@ function createTerrain(){
    // Hidden behind a ridge between the car and the landmark?
    const built=['church','chapel','sanctuary','castle','hut','ruins'].includes(q.t)
    const aim=e+(built?(q.t==='church'||q.t==='sanctuary'?14:6):2)
-   let hidden=!ve
+   let hidden=!inv
    for(let i=2;i<30&&!hidden;i++){
     const f=i/30,x=eye[0]+(q.x-eye[0])*f,y=eye[1]+(q.y-eye[1])*f
     if(height(x,y)>eye[2]+(aim-eye[2])*f+1.5)hidden=true
@@ -1216,7 +1322,7 @@ function createTerrain(){
   const placed=[]
   for(const s of sightTags){
    if(placed.some(p=>Math.abs(p[0]-s.x)<150&&Math.abs(p[1]-s.y)<26))continue
-   if(s.y<(small()?118:84)||s.x<20||s.x>w-80)continue
+   if(s.y<(small()?118:84)+(chipText?52:0)||s.x<20||s.x>w-80)continue
    placed.push([s.x,s.y]);tag(ink,s.x,s.y,s.q,Math.min(1,s.fade*1.15),s.dist<900)
   }
  }
@@ -1290,7 +1396,7 @@ function createTerrain(){
    return
   }
   // Render samples are independent of timing and GPS matching.
-  sights();scenery();if(!perf.saver)houses();if(!perf.saver)verges();paintRoad();sightLabels();hazardChip()
+  roadSections();sights();scenery();if(!perf.saver)houses();if(!perf.saver)verges();paintRoad();treesInFront();sightLabels();hazardChip()
   const y=Math.max(0,horizon-.116)
   const mist=ink.createLinearGradient(0,h*y,0,h*(y+.302))
   mist.addColorStop(0,'#fff2dc00');mist.addColorStop(.32,'#ffecce36');mist.addColorStop(.61,'#bfdded15');mist.addColorStop(1,'#cfecff00')
@@ -1380,21 +1486,26 @@ function createTerrain(){
    rotation=Math.atan2(c-v,b-u)+Math.PI/2
   }
   cursor.classList.toggle('heading',!!arrow)
-  const solid=rideMode==='car'||rideMode==='rally'||rideMode==='four'
-  cursor.classList.toggle('solid',solid)
-  if(solid){
+  cursor.classList.add('solid')
+  {
    const back=roadAt(m-6),front=roadAt(m+6)
    const yaw=angle+Math.atan2(front[0]-back[0],back[1]-front[1])
    const grade=(front[2]-back[2])/Math.max(2,Math.min(6,m)+Math.min(6,a.len-m))
    const pitch=driving?Math.max(.115,Math.min(.935,tilt+cos*Math.cos(yaw)*grade)):tilt
    const size=driving?Math.min(168,Math.max(63,18.15*scale),h*.403):61
-   renderCar(rideMode==='four'?'four':document.body.dataset.car||'yaris',yaw,pitch,size)
-   cursor.style.setProperty('--shadowW',Math.round(size*.358)+'px')
+   const bike=isBike(rideMode)
+   let lean=0
+   if(bike&&driving){
+    // Lean into the bend: the change of heading over the next metres, as at a calm pace.
+    const h=(u,v)=>{const p=roadAt(u),q=roadAt(v);return Math.atan2(q[1]-p[1],q[0]-p[0])}
+    const turn=h(m+3,m+15)-h(m-15,m-3)
+    lean=Math.max(-.58,Math.min(.58,Math.atan2(Math.sin(turn),Math.cos(turn))*(rideMode==='moto'?.95:.6)))
+   }
+   renderCar(rideMode==='four'||bike?rideMode:document.body.dataset.car||'yaris',yaw,pitch,size,lean)
+   cursor.style.setProperty('--shadowW',Math.round(size*(bike?.2:.358))+'px')
    cursor.style.setProperty('--shadowA',rotation+'rad')
    cursor.style.transform='translate3d('+x+'px,'+(y-size*.063)+'px,0)'
-   return
   }
-  cursor.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+rotation+'rad)'
  }
  function glide(m){
   if(!active||!valid||!fix)return

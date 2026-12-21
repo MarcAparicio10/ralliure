@@ -3,6 +3,14 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.9.0
+- Motos en 3D amb pilot, de disseny propi: una esportiva i una d'enduro. S'inclinen als revolts.
+- Garatge: a la portada només hi ha tres botons, el Garatge i els dos cotxes que més has fet servir últimament. A dins hi ha tots els vehicles, en 3D, i s'hi trien.
+- El relleu tapa el que queda al darrere: ja no es veuen carreteres ni arbres a través d'una muntanya, i els talussos de roca no pugen més que el terreny.
+- La carretera es veu sencera també darrere del vehicle i a l'altra banda de les paelles.
+- Qualitat estable: la resolució i els detalls ja no canvien mentre condueixes ni en posar pausa.
+- Arbres: els matolls ja no tenen el tronc per sobre, no n'hi ha cap a l'asfalt, el bosc és més clar, els llunyans es difuminen amb l'aire en lloc de fer-se transparents i cap no tapa els pròxims revolts.
+
 ## v0.8.0
 - Maquetes 3D noves dels llocs singulars, dibuixades a la GPU amb el relleu: el terreny les amaga quan queden darrere d'un turó i els arbres de darrere ja no hi passen per sobre.
 - Forma i orientació reals de cada edifici, de la planta d'OpenStreetMap (116 dels 310 llocs). Esglésies amb nau, absis a l'est, campanar amb finestres geminades i teulada de teula àrab (de pissarra per sobre dels 1.000 m). Ermites amb espadanya. Castells amb muralla que segueix el contorn real, torres, merlets i torre de l'homenatge; les ruïnes, amb murs trencats. També refugis, vèrtexs geodèsics als cims i miradors.

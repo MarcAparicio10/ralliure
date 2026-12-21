@@ -3,9 +3,9 @@
 const perf = (() => {
  let hz = 60, measured = false
  let saver = false, saverWhy = ''        // mode bateria baixa actiu i per què ('manual', 'auto')
- let scale = 1                           // 0.55 … 1: multiplica la resolució de render
+ let scale = 1, slow = 0                 // 0.78 … 1: multiplica la resolució de render
  let target = 0                          // fps objectiu; 0 = la pantalla
- let lastDraw = 0, costs = [], gaps = [], lastTs = 0, slowSince = 0, retryAt = 0
+ let lastDraw = 0, costs = [], gaps = [], lastTs = 0
  const listeners = new Set()
  const emit = () => listeners.forEach(f => { try { f() } catch {} })
 
@@ -46,8 +46,8 @@ const perf = (() => {
   get fps() { return fps() },
   get scale() { return saver ? Math.min(scale, .7) : scale },
   // Arbres, cases, textures de la calçada i ombres de fulles.
-  get trees() { return saver ? 260 : Math.round(1580 * (.45 + .55 * (scale - .55) / .45)) },
-  get lite() { return saver || scale < .62 },
+  get trees() { return saver ? 260 : 1580 },
+  get lite() { return saver },
   setSaver,
   onChange(f) { listeners.add(f) },
   measure,
@@ -68,17 +68,18 @@ const perf = (() => {
    const missed = gaps.filter(g => g > interval * 1.6).length / Math.max(1, gaps.length)
    costs = []; gaps = []
    if (avg > budget || missed > .25) {
-    if (scale > .56) scale = Math.max(.55, scale * .88)
-    slowSince = now
-   } else if (avg < budget * .45 && missed < .06) {
-    if (scale < 1) scale = Math.min(1, scale * 1.06)
-    else if (target && now > retryAt) target = 0
-   }
+    // Qualitat estable: només baixa, poc i si el mòbil va lent de debò (tres finestres
+    // seguides); no torna a pujar fins al tram següent. Els detalls no canvien mai.
+    if (++slow < 3) return
+    slow = 0
+    if (scale > .79) scale = Math.max(.78, scale * .89)
+    else if (!target && hz > 60) target = 60
+   } else slow = 0
   },
   // Quan el moviment s'atura (pausa, final), reinicia el comptador de temps.
   rest() { lastTs = 0; gaps = [] },
   // Cada tram comença amb la resolució màxima.
-  fresh() { scale = 1; target = 0; costs = []; gaps = []; lastTs = 0 }
+  fresh() { scale = 1; target = 0; slow = 0; costs = []; gaps = []; lastTs = 0 }
  }
 })()
 addEventListener('load', () => setTimeout(perf.measure, 600))
