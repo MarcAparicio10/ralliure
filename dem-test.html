@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>DEM test</title><body><p id="o">…</p><script>
+const img=new Image();img.crossOrigin='anonymous'
+img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0);const b=g.getImageData(128,128,1,1).data;document.getElementById('o').textContent='OK height='+(b[0]*256+b[1]+b[2]/256-32768).toFixed(1)}catch(e){document.getElementById('o').textContent='TAINTED '+e.name}}
+img.onerror=()=>{document.getElementById('o').textContent='ERROR load'}
+img.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/4153/3052.png'
+</script>
