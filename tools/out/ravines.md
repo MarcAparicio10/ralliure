@@ -1,0 +1,537 @@
+# Barrancs
+
+Font del relleu: IGN MDT LiDAR 5 m. Total marcat: 49.1 km de 874 km.
+
+- **Collsacreu** (car, 8.3 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Coll de Font de Cera** (car, 4.4 km): 0 trams, 0.00 km (0%)
+- **Argentona–Òrrius** (car, 3.6 km): 0 trams, 0.00 km (0%)
+- **El Montmell** (rally, 27.6 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Riudecanyes** (rally, 11.9 km): 6 trams, 0.33 km (3%), ponts exclosos
+  - 0.72-0.80 km esquerra 34 m
+  - 0.96-1.01 km esquerra 36 m
+  - 1.18-1.22 km esquerra 39 m
+  - 1.56-1.60 km esquerra 44 m
+  - 8.03-8.08 km dreta 24 m
+  - 11.31-11.37 km dreta 23 m
+- **La Mussara** (rally, 21.3 km): 8 trams, 0.95 km (4%), ponts exclosos
+  - 4.04-4.09 km dreta 40 m
+  - 4.48-4.62 km dreta 41 m
+  - 4.69-4.73 km dreta 37 m
+  - 6.10-6.15 km esquerra 47 m (alt)
+  - 6.88-7.35 km dreta 76 m (alt)
+  - 9.56-9.66 km dreta 50 m (alt)
+  - 18.41-18.45 km esquerra 58 m (alt)
+  - 19.19-19.26 km esquerra 41 m
+- **Pratdip** (rally, 11.8 km): 3 trams, 0.29 km (2%), ponts exclosos
+  - 6.12-6.32 km esquerra 40 m
+  - 6.37-6.42 km esquerra 24 m
+  - 7.98-8.02 km esquerra 35 m
+- **Savallà** (rally, 7.8 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Querol – Les Pobles** (rally, 18.3 km): 5 trams, 0.38 km (2%), ponts exclosos
+  - 1.67-1.74 km esquerra 20 m
+  - 1.98-2.06 km esquerra 16 m
+  - 2.10-2.14 km esquerra 17 m
+  - 3.32-3.36 km esquerra 14 m
+  - 5.81-5.96 km esquerra 42 m (alt)
+- **Collformic** (moto, 18.4 km): 32 trams, 3.24 km (18%), ponts exclosos
+  - 0.65-0.68 km esquerra 31 m
+  - 2.12-2.21 km esquerra 39 m
+  - 2.34-2.42 km esquerra 50 m (alt)
+  - 2.44-2.88 km esquerra 53 m (alt)
+  - 3.26-3.32 km esquerra 34 m
+  - 3.41-3.54 km esquerra 47 m (alt)
+  - 3.59-3.64 km esquerra 50 m
+  - 3.74-3.85 km esquerra 44 m
+  - 4.04-4.10 km esquerra 47 m
+  - 4.40-4.65 km dreta 50 m (alt)
+  - 5.66-5.73 km dreta 50 m
+  - 6.58-6.74 km esquerra 37 m
+  - 6.83-6.87 km esquerra 40 m
+  - 7.30-7.36 km esquerra 49 m (alt)
+  - 7.51-7.59 km esquerra 39 m
+  - 7.70-7.74 km esquerra 37 m
+  - 7.78-7.82 km esquerra 40 m
+  - 8.10-8.14 km esquerra 35 m
+  - 8.40-8.48 km esquerra 44 m
+  - 9.74-9.80 km esquerra 44 m
+  - 9.92-10.18 km esquerra 62 m (alt)
+  - 10.20-10.46 km esquerra 51 m
+  - 10.52-10.56 km esquerra 42 m
+  - 10.66-10.80 km esquerra 37 m
+  - 11.26-11.30 km esquerra 42 m
+  - 11.90-11.94 km esquerra 46 m
+  - 12.80-12.85 km esquerra 41 m
+  - 14.17-14.40 km esquerra 49 m (alt)
+  - 14.64-14.68 km esquerra 38 m (alt)
+  - 14.95-15.00 km esquerra 43 m
+  - 15.68-15.76 km esquerra 61 m (alt)
+  - 16.88-16.94 km esquerra 50 m
+- **Santa Fe** (moto, 14.4 km): 18 trams, 2.21 km (15%)
+  - 1.84-1.92 km esquerra 43 m (alt)
+  - 2.02-2.06 km esquerra 40 m
+  - 2.64-2.69 km esquerra 28 m
+  - 3.39-3.43 km esquerra 37 m (alt)
+  - 3.81-3.94 km esquerra 45 m
+  - 4.12-4.26 km dreta 43 m
+  - 4.44-4.51 km dreta 25 m
+  - 6.23-6.28 km dreta 39 m
+  - 6.46-6.53 km dreta 25 m
+  - 8.24-8.28 km dreta 24 m
+  - 10.68-11.04 km dreta 52 m (alt)
+  - 11.06-11.19 km dreta 52 m
+  - 11.26-11.30 km dreta 45 m
+  - 11.34-11.84 km dreta 56 m (alt)
+  - 11.92-12.02 km dreta 52 m
+  - 12.10-12.18 km dreta 47 m
+  - 12.26-12.34 km dreta 71 m (alt)
+  - 12.36-12.56 km dreta 86 m (alt)
+- **Coll de Sant Marçal** (moto, 7.3 km): 8 trams, 0.58 km (8%), ponts exclosos
+  - 2.98-3.06 km dreta 67 m (alt)
+  - 3.18-3.23 km dreta 49 m
+  - 3.38-3.43 km dreta 42 m (alt)
+  - 3.68-3.72 km dreta 48 m
+  - 3.76-3.91 km dreta 46 m
+  - 4.03-4.12 km dreta 38 m
+  - 4.17-4.23 km dreta 44 m
+  - 5.26-5.31 km dreta 44 m
+- **Fontlletera** (enduro, 22.7 km): 8 trams, 0.67 km (3%)
+  - 8.72-8.83 km esquerra 33 m
+  - 15.48-15.52 km esquerra 43 m
+  - 18.90-18.99 km esquerra 43 m
+  - 19.76-19.85 km esquerra 46 m (alt)
+  - 19.90-19.94 km esquerra 44 m
+  - 21.63-21.69 km esquerra 41 m
+  - 22.18-22.35 km dreta 42 m
+  - 22.46-22.53 km dreta 41 m
+- **Collada Verda** (enduro, 9.9 km): 11 trams, 1.66 km (17%)
+  - 3.36-3.42 km esquerra 36 m
+  - 4.89-4.93 km esquerra 43 m (alt)
+  - 4.96-5.02 km esquerra 46 m
+  - 6.96-7.00 km esquerra 21 m
+  - 7.04-7.20 km esquerra 49 m (alt)
+  - 7.50-7.55 km esquerra 50 m (alt)
+  - 7.93-7.98 km esquerra 26 m
+  - 8.22-8.50 km esquerra 60 m (alt)
+  - 8.65-9.28 km esquerra 59 m (alt)
+  - 9.35-9.53 km esquerra 48 m (alt)
+  - 9.61-9.71 km esquerra 37 m
+- **Montgarri** (four, 5.5 km): 0 trams, 0.00 km (0%)
+- **Varradòs** (four, 14.2 km): 7 trams, 0.36 km (3%), ponts exclosos
+  - 2.57-2.62 km dreta 29 m
+  - 2.98-3.03 km dreta 41 m
+  - 3.28-3.36 km dreta 45 m
+  - 4.32-4.36 km dreta 33 m (alt)
+  - 9.10-9.14 km esquerra 33 m
+  - 9.44-9.49 km esquerra 35 m
+  - 10.22-10.29 km esquerra 38 m
+- **La Trona** (rally, 14.8 km): 10 trams, 1.13 km (8%)
+  - 1.16-1.42 km dreta 45 m
+  - 1.57-1.68 km dreta 54 m (alt)
+  - 6.85-7.09 km dreta 47 m
+  - 7.14-7.27 km dreta 49 m (alt)
+  - 7.71-7.80 km dreta 50 m
+  - 8.17-8.22 km esquerra 32 m
+  - 8.26-8.34 km esquerra 43 m
+  - 8.36-8.43 km esquerra 43 m
+  - 8.46-8.50 km esquerra 42 m
+  - 8.57-8.62 km esquerra 51 m (alt)
+- **La Figuera** (rally, 21.3 km): 3 trams, 0.21 km (1%), ponts exclosos
+  - 14.95-15.06 km dreta 45 m (alt)
+  - 15.08-15.16 km dreta 43 m
+  - 15.91-15.94 km esquerra 22 m
+- **Costes del Garraf** (car, 8.5 km): 16 trams, 1.86 km (22%), ponts exclosos
+  - 0.06-0.22 km esquerra 28 m
+  - 0.30-0.44 km esquerra 32 m (alt)
+  - 1.12-1.17 km esquerra 15 m
+  - 1.35-1.43 km esquerra 33 m
+  - 1.69-1.86 km esquerra 77 m (alt)
+  - 1.95-2.07 km esquerra 80 m (alt)
+  - 2.19-2.26 km esquerra 78 m (alt)
+  - 2.39-2.48 km esquerra 79 m (alt)
+  - 4.24-4.59 km esquerra 44 m (alt)
+  - 5.34-5.38 km esquerra 32 m (alt)
+  - 5.45-5.53 km esquerra 38 m (alt)
+  - 5.66-5.74 km esquerra 41 m
+  - 6.19-6.27 km esquerra 51 m
+  - 6.53-6.56 km esquerra 56 m (alt)
+  - 6.60-6.71 km esquerra 65 m (alt)
+  - 8.10-8.30 km esquerra 38 m (alt)
+- **La Costa** (car, 9.4 km): 1 trams, 0.08 km (1%), ponts exclosos
+  - 4.06-4.14 km esquerra 43 m
+- **Viladrau** (car, 13.2 km): 7 trams, 0.46 km (4%), ponts exclosos
+  - 7.62-7.72 km dreta 37 m
+  - 8.92-8.98 km dreta 40 m
+  - 9.80-9.84 km dreta 24 m
+  - 9.93-10.00 km dreta 50 m (alt)
+  - 10.04-10.14 km dreta 42 m
+  - 10.30-10.35 km dreta 32 m
+  - 12.35-12.41 km dreta 43 m
+- **Tossa – Sant Feliu** (car, 22.5 km): 28 trams, 2.36 km (10%), ponts exclosos
+  - 3.00-3.06 km dreta 31 m
+  - 3.45-3.49 km dreta 41 m
+  - 3.68-3.74 km dreta 50 m (alt)
+  - 3.76-3.81 km dreta 48 m
+  - 3.96-4.02 km dreta 43 m
+  - 4.19-4.34 km dreta 31 m
+  - 4.41-4.46 km dreta 21 m
+  - 6.43-6.50 km dreta 41 m
+  - 7.25-7.32 km dreta 65 m (alt)
+  - 7.35-7.59 km dreta 61 m (alt)
+  - 9.30-9.38 km dreta 44 m
+  - 9.40-9.50 km dreta 37 m
+  - 9.67-9.74 km dreta 62 m (alt)
+  - 9.82-9.90 km dreta 45 m
+  - 9.94-9.98 km dreta 40 m
+  - 10.29-10.46 km dreta 38 m
+  - 12.17-12.28 km dreta 45 m
+  - 12.31-12.41 km dreta 45 m
+  - 12.44-12.53 km dreta 78 m (alt)
+  - 14.04-14.08 km dreta 24 m
+  - 14.10-14.20 km dreta 24 m
+  - 14.54-14.67 km dreta 45 m
+  - 14.78-14.84 km dreta 47 m
+  - 15.23-15.31 km dreta 40 m
+  - 15.42-15.49 km dreta 63 m (alt)
+  - 16.34-16.45 km dreta 56 m (alt)
+  - 17.21-17.26 km dreta 48 m
+  - 19.26-19.32 km dreta 70 m (alt)
+- **Roses – Cadaqués** (car, 16.3 km): 3 trams, 0.16 km (1%), ponts exclosos
+  - 14.82-14.89 km dreta 34 m
+  - 15.60-15.64 km dreta 28 m
+  - 15.76-15.81 km dreta 24 m
+- **Collada de Toses** (car, 26.2 km): 37 trams, 2.88 km (11%), ponts exclosos
+  - 2.27-2.32 km esquerra 15 m
+  - 2.38-2.46 km esquerra 18 m
+  - 2.62-2.70 km esquerra 25 m
+  - 2.98-3.04 km esquerra 28 m
+  - 3.53-3.71 km esquerra 48 m (alt)
+  - 3.93-3.97 km esquerra 45 m
+  - 4.25-4.36 km esquerra 50 m
+  - 4.74-4.78 km esquerra 46 m
+  - 5.28-5.36 km esquerra 45 m
+  - 5.78-5.92 km esquerra 53 m
+  - 5.95-6.05 km esquerra 48 m
+  - 10.68-10.72 km esquerra 28 m
+  - 10.79-10.82 km esquerra 43 m
+  - 12.32-12.44 km esquerra 47 m
+  - 12.52-12.57 km esquerra 45 m
+  - 12.61-12.65 km esquerra 50 m
+  - 12.92-12.98 km esquerra 31 m
+  - 13.04-13.08 km esquerra 32 m
+  - 13.41-13.48 km esquerra 41 m
+  - 13.80-13.87 km esquerra 46 m
+  - 14.35-14.42 km esquerra 41 m
+  - 14.62-14.67 km esquerra 49 m (alt)
+  - 14.69-14.77 km esquerra 49 m (alt)
+  - 15.35-15.54 km esquerra 50 m (alt)
+  - 15.66-15.71 km esquerra 45 m
+  - 16.15-16.22 km esquerra 56 m (alt)
+  - 17.80-18.05 km esquerra 48 m
+  - 18.26-18.34 km esquerra 28 m
+  - 19.21-19.30 km esquerra 47 m
+  - 20.35-20.44 km esquerra 40 m
+  - 20.72-20.78 km esquerra 39 m
+  - 20.94-20.98 km esquerra 49 m (alt)
+  - 21.09-21.14 km esquerra 49 m
+  - 21.34-21.44 km esquerra 42 m
+  - 22.50-22.54 km esquerra 42 m
+  - 24.84-24.88 km esquerra 34 m
+  - 25.26-25.32 km esquerra 44 m
+- **Port del Cantó** (car, 45.3 km): 11 trams, 0.73 km (2%), ponts exclosos
+  - 0.74-0.78 km dreta 29 m
+  - 6.84-6.88 km dreta 36 m
+  - 17.66-17.79 km dreta 54 m (alt)
+  - 29.48-29.52 km dreta 43 m (alt)
+  - 30.23-30.27 km dreta 40 m
+  - 31.14-31.23 km dreta 54 m (alt)
+  - 31.27-31.31 km dreta 46 m
+  - 33.94-33.98 km dreta 46 m
+  - 41.99-42.07 km dreta 29 m
+  - 43.38-43.50 km dreta 22 m
+  - 44.69-44.76 km dreta 19 m
+- **Coll de Bóixols** (car, 40.4 km): 19 trams, 1.91 km (5%), ponts exclosos
+  - 3.39-3.49 km dreta 20 m
+  - 4.23-4.28 km esquerra 19 m
+  - 14.00-14.06 km esquerra 26 m
+  - 16.72-16.76 km dreta 36 m
+  - 17.69-17.80 km dreta 50 m
+  - 17.84-17.91 km dreta 42 m
+  - 17.93-17.97 km dreta 54 m (alt)
+  - 18.04-18.10 km dreta 48 m (alt)
+  - 18.78-18.94 km esquerra 41 m
+  - 19.18-19.22 km esquerra 52 m (alt)
+  - 21.91-21.96 km esquerra 24 m
+  - 23.13-23.26 km esquerra 44 m
+  - 25.32-25.37 km esquerra 54 m (alt)
+  - 25.40-25.69 km esquerra 67 m (alt)
+  - 25.92-25.98 km esquerra 44 m (alt)
+  - 32.45-32.70 km dreta 55 m (alt)
+  - 35.57-35.62 km esquerra 44 m (alt)
+  - 36.01-36.27 km esquerra 40 m
+  - 36.41-36.46 km esquerra 36 m
+- **Vall de Boí** (car, 13.3 km): 2 trams, 0.16 km (1%), ponts exclosos
+  - 6.32-6.42 km dreta 27 m
+  - 11.61-11.68 km dreta 16 m
+- **Montserrat** (car, 9.0 km): 10 trams, 0.97 km (11%), ponts exclosos
+  - 0.05-0.10 km esquerra 22 m
+  - 4.31-4.36 km dreta 38 m
+  - 4.41-4.49 km dreta 43 m
+  - 4.82-5.02 km dreta 60 m (alt)
+  - 5.23-5.33 km esquerra 54 m (alt)
+  - 6.97-7.01 km esquerra 108 m (alt)
+  - 7.38-7.47 km esquerra 102 m (alt)
+  - 8.11-8.16 km esquerra 94 m (alt)
+  - 8.51-8.60 km esquerra 80 m (alt)
+  - 8.77-9.00 km esquerra 74 m (alt)
+- **Coll de Lilla** (car, 10.8 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Rasos de Peguera** (car, 14.9 km): 6 trams, 0.62 km (4%), ponts exclosos
+  - 3.73-3.80 km dreta 27 m
+  - 4.68-4.73 km esquerra 37 m (alt)
+  - 11.71-11.85 km esquerra 51 m
+  - 13.72-13.78 km esquerra 22 m
+  - 14.14-14.27 km esquerra 39 m
+  - 14.30-14.50 km esquerra 48 m (alt)
+- **Santa Pau** (car, 12.9 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Coll d'Ares** (car, 17.5 km): 17 trams, 1.38 km (8%), ponts exclosos
+  - 4.66-4.77 km dreta 20 m
+  - 6.49-6.58 km dreta 48 m (alt)
+  - 9.21-9.36 km dreta 47 m (alt)
+  - 9.57-9.62 km dreta 23 m
+  - 9.67-9.79 km dreta 20 m
+  - 10.13-10.19 km dreta 24 m
+  - 10.23-10.30 km dreta 32 m
+  - 10.47-10.58 km dreta 50 m (alt)
+  - 10.61-10.65 km dreta 33 m
+  - 10.70-10.81 km dreta 52 m (alt)
+  - 10.88-10.97 km dreta 42 m
+  - 11.14-11.27 km dreta 49 m
+  - 11.29-11.33 km dreta 48 m (alt)
+  - 11.36-11.40 km dreta 46 m
+  - 11.43-11.47 km dreta 49 m (alt)
+  - 13.38-13.44 km dreta 24 m
+  - 14.18-14.23 km dreta 31 m
+- **Port del Comte** (car, 28.7 km): 12 trams, 0.78 km (3%), ponts exclosos
+  - 21.38-21.42 km dreta 39 m
+  - 22.55-22.62 km esquerra 42 m
+  - 23.86-23.93 km dreta 39 m
+  - 24.39-24.42 km dreta 49 m (alt)
+  - 26.11-26.31 km dreta 56 m (alt)
+  - 26.35-26.39 km dreta 44 m
+  - 26.44-26.54 km dreta 47 m
+  - 26.56-26.60 km dreta 56 m (alt)
+  - 26.63-26.66 km dreta 70 m (alt)
+  - 26.71-26.77 km dreta 54 m
+  - 26.95-26.98 km dreta 38 m
+  - 27.40-27.46 km dreta 40 m
+- **Òrrius – El Corredor** (car, 18.6 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Alpens – Les Llosses** (rally, 12.4 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Coll de Santigosa** (rally, 11.2 km): 4 trams, 0.20 km (2%), ponts exclosos
+  - 2.36-2.42 km dreta 41 m
+  - 3.92-3.96 km dreta 37 m
+  - 6.97-7.02 km esquerra 39 m (alt)
+  - 8.50-8.55 km esquerra 27 m
+- **Els Àngels** (rally, 10.5 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Santa Pellaia** (rally, 6.2 km): 0 trams, 0.00 km (0%)
+- **Osor** (rally, 15.3 km): 30 trams, 5.24 km (34%), ponts exclosos
+  - 1.04-1.09 km dreta 27 m
+  - 1.53-1.62 km dreta 22 m
+  - 1.65-1.90 km dreta 29 m
+  - 1.98-2.27 km dreta 33 m
+  - 2.35-2.39 km dreta 39 m
+  - 2.54-2.76 km dreta 47 m (alt)
+  - 2.91-3.38 km dreta 50 m (alt)
+  - 3.40-3.53 km dreta 54 m (alt)
+  - 3.60-3.84 km dreta 54 m (alt)
+  - 3.89-4.38 km dreta 56 m (alt)
+  - 4.43-4.72 km dreta 60 m (alt)
+  - 4.78-4.93 km dreta 56 m (alt)
+  - 5.00-5.12 km dreta 58 m (alt)
+  - 5.15-5.36 km dreta 53 m (alt)
+  - 5.38-5.47 km dreta 51 m (alt)
+  - 5.53-5.66 km dreta 46 m
+  - 5.74-5.90 km dreta 46 m
+  - 6.04-6.12 km dreta 47 m (alt)
+  - 6.14-6.27 km dreta 53 m (alt)
+  - 6.38-6.42 km dreta 24 m
+  - 6.62-6.74 km dreta 49 m (alt)
+  - 7.00-7.35 km dreta 57 m (alt)
+  - 7.39-7.46 km dreta 36 m
+  - 7.69-7.97 km dreta 40 m (alt)
+  - 8.00-8.16 km dreta 33 m
+  - 8.33-8.56 km dreta 29 m
+  - 8.89-8.98 km dreta 27 m
+  - 9.32-9.47 km dreta 23 m
+  - 11.93-11.98 km dreta 18 m
+  - 12.78-12.86 km dreta 17 m
+- **Cladells** (rally, 8.4 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Coll d'Estenalles** (moto, 21.0 km): 12 trams, 1.12 km (5%), ponts exclosos
+  - 5.08-5.22 km dreta 21 m
+  - 11.30-11.36 km dreta 30 m
+  - 12.95-13.00 km esquerra 30 m
+  - 13.58-13.77 km esquerra 41 m
+  - 13.90-13.98 km esquerra 46 m (alt)
+  - 14.01-14.08 km esquerra 37 m
+  - 14.17-14.21 km esquerra 36 m
+  - 14.27-14.48 km esquerra 47 m (alt)
+  - 14.58-14.67 km esquerra 43 m (alt)
+  - 16.82-16.96 km esquerra 44 m (alt)
+  - 17.69-17.72 km dreta 34 m
+  - 19.76-19.80 km esquerra 37 m
+- **L'Ordal** (moto, 9.5 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Port de la Bonaigua** (moto, 22.0 km): 9 trams, 1.63 km (7%), ponts exclosos
+  - 3.49-3.56 km dreta 22 m
+  - 3.92-4.29 km dreta 34 m
+  - 4.43-4.50 km dreta 29 m
+  - 4.65-4.78 km dreta 43 m (alt)
+  - 9.16-9.41 km esquerra 53 m (alt)
+  - 11.94-12.22 km esquerra 31 m
+  - 12.35-12.67 km esquerra 37 m (alt)
+  - 14.31-14.41 km esquerra 29 m
+  - 16.06-16.11 km dreta 42 m (alt)
+- **Coll de la Creueta** (moto, 10.6 km): 6 trams, 0.55 km (5%)
+  - 4.50-4.63 km esquerra 43 m
+  - 4.86-4.94 km esquerra 44 m
+  - 5.38-5.42 km esquerra 26 m
+  - 7.33-7.44 km esquerra 41 m
+  - 8.32-8.40 km esquerra 40 m
+  - 10.12-10.22 km esquerra 38 m
+- **Santa Fe d'Organyà** (enduro, 19.4 km): 5 trams, 0.40 km (2%), ponts exclosos
+  - 2.05-2.10 km esquerra 46 m (alt)
+  - 5.98-6.06 km esquerra 36 m
+  - 11.08-11.22 km esquerra 44 m
+  - 11.81-11.90 km dreta 28 m
+  - 12.72-12.76 km dreta 32 m
+- **Gisclareny** (enduro, 4.8 km): 3 trams, 0.27 km (6%)
+  - 2.60-2.76 km dreta 44 m
+  - 2.82-2.89 km dreta 39 m
+  - 3.67-3.70 km dreta 49 m
+- **Capafonts** (enduro, 7.3 km): 2 trams, 0.11 km (2%), ponts exclosos
+  - 2.68-2.74 km esquerra 47 m (alt)
+  - 6.46-6.50 km esquerra 32 m
+- **Coll d'Arques** (enduro, 7.1 km): 8 trams, 1.00 km (14%)
+  - 0.22-0.32 km esquerra 37 m
+  - 0.97-1.03 km esquerra 41 m
+  - 1.36-1.40 km esquerra 33 m
+  - 1.90-2.09 km dreta 50 m (alt)
+  - 2.15-2.47 km dreta 63 m (alt)
+  - 3.65-3.72 km dreta 39 m
+  - 3.79-3.83 km dreta 29 m
+  - 4.35-4.54 km dreta 55 m (alt)
+- **Cabrera** (enduro, 11.6 km): 7 trams, 0.40 km (3%)
+  - 0.18-0.30 km esquerra 45 m
+  - 0.44-0.48 km dreta 38 m
+  - 0.89-0.92 km dreta 34 m
+  - 3.94-3.99 km dreta 45 m (alt)
+  - 6.19-6.25 km dreta 40 m
+  - 6.64-6.68 km dreta 44 m
+  - 10.47-10.52 km esquerra 19 m
+- **Prat d'Aguiló** (four, 11.1 km): 12 trams, 1.75 km (16%)
+  - 5.96-6.14 km esquerra 53 m
+  - 6.39-6.62 km esquerra 52 m
+  - 6.64-6.80 km esquerra 49 m
+  - 6.83-6.94 km esquerra 49 m
+  - 7.71-7.85 km esquerra 51 m
+  - 7.88-7.92 km esquerra 48 m
+  - 7.94-8.11 km esquerra 66 m (alt)
+  - 8.18-8.29 km esquerra 49 m
+  - 8.43-8.50 km esquerra 43 m (alt)
+  - 8.54-8.79 km esquerra 63 m (alt)
+  - 8.82-8.90 km esquerra 53 m (alt)
+  - 10.48-10.67 km esquerra 50 m
+- **Font Ferrera** (four, 34.7 km): 8 trams, 0.94 km (3%)
+  - 18.87-19.06 km esquerra 37 m
+  - 19.11-19.19 km esquerra 32 m
+  - 21.35-21.43 km dreta 47 m (alt)
+  - 21.74-21.84 km dreta 56 m (alt)
+  - 22.06-22.25 km dreta 42 m (alt)
+  - 25.81-25.88 km dreta 31 m
+  - 28.00-28.12 km esquerra 44 m (alt)
+  - 32.44-32.56 km esquerra 17 m
+- **Vallferrera** (four, 11.2 km): 7 trams, 0.89 km (8%), ponts exclosos
+  - 4.62-4.67 km esquerra 32 m
+  - 4.69-5.00 km esquerra 48 m (alt)
+  - 7.79-7.83 km esquerra 41 m (alt)
+  - 8.04-8.40 km esquerra 34 m (alt)
+  - 10.24-10.29 km esquerra 16 m
+  - 10.32-10.37 km esquerra 15 m
+  - 10.50-10.54 km esquerra 16 m
+- **Certascan** (four, 13.7 km): 17 trams, 2.16 km (16%), ponts exclosos
+  - 4.14-4.22 km dreta 24 m
+  - 6.36-6.47 km esquerra 41 m
+  - 6.58-6.86 km esquerra 52 m
+  - 7.18-7.23 km esquerra 94 m (alt)
+  - 9.62-9.71 km dreta 49 m
+  - 9.75-9.81 km dreta 48 m (alt)
+  - 9.83-9.98 km dreta 46 m
+  - 10.96-11.03 km dreta 41 m
+  - 11.20-11.50 km dreta 50 m
+  - 11.52-11.59 km dreta 41 m
+  - 11.94-11.98 km dreta 33 m
+  - 12.16-12.40 km dreta 58 m (alt)
+  - 12.70-12.87 km dreta 50 m (alt)
+  - 12.91-13.12 km dreta 57 m (alt)
+  - 13.26-13.30 km dreta 44 m
+  - 13.32-13.45 km dreta 51 m (alt)
+  - 13.48-13.54 km dreta 45 m (alt)
+- **Cabó** (four, 9.2 km): 0 trams, 0.00 km (0%), ponts exclosos
+- **Boumort** (four, 19.6 km): 3 trams, 0.17 km (1%)
+  - 10.71-10.76 km dreta 38 m
+  - 12.51-12.56 km dreta 44 m (alt)
+  - 15.23-15.30 km dreta 25 m
+- **Coma d'Auran** (four, 21.8 km): 38 trams, 4.87 km (22%)
+  - 2.13-2.42 km dreta 56 m (alt)
+  - 2.56-2.60 km dreta 52 m (alt)
+  - 2.64-2.68 km dreta 52 m
+  - 5.13-5.17 km dreta 32 m
+  - 6.54-6.61 km dreta 40 m
+  - 6.76-6.80 km dreta 46 m (alt)
+  - 7.16-7.20 km dreta 42 m
+  - 7.43-7.62 km dreta 52 m (alt)
+  - 7.96-8.08 km dreta 51 m
+  - 8.10-8.16 km dreta 44 m
+  - 8.26-8.38 km dreta 47 m
+  - 8.76-8.84 km dreta 53 m (alt)
+  - 8.86-8.92 km dreta 51 m
+  - 9.04-9.08 km dreta 48 m (alt)
+  - 9.10-9.34 km dreta 54 m (alt)
+  - 13.46-13.53 km dreta 40 m
+  - 14.79-14.88 km esquerra 47 m
+  - 14.95-15.38 km esquerra 53 m
+  - 15.40-15.45 km esquerra 44 m
+  - 15.51-15.58 km dreta 46 m
+  - 15.61-15.84 km dreta 61 m (alt)
+  - 15.87-16.40 km dreta 52 m
+  - 16.50-16.75 km dreta 51 m
+  - 17.43-17.70 km esquerra 51 m
+  - 17.95-18.34 km esquerra 51 m
+  - 18.36-18.42 km esquerra 42 m
+  - 18.48-18.60 km esquerra 44 m
+  - 18.65-18.74 km esquerra 50 m
+  - 18.93-19.04 km esquerra 43 m
+  - 19.07-19.12 km esquerra 43 m
+  - 19.19-19.26 km dreta 48 m
+  - 19.30-19.34 km dreta 38 m
+  - 19.47-19.52 km dreta 43 m (alt)
+  - 19.54-19.61 km dreta 41 m
+  - 19.77-19.95 km dreta 44 m
+  - 20.06-20.13 km dreta 40 m
+  - 20.64-20.69 km esquerra 38 m
+  - 20.86-20.90 km dreta 24 m
+- **Bassegoda** (four, 11.9 km): 12 trams, 0.86 km (7%)
+  - 1.98-2.06 km dreta 35 m (alt)
+  - 2.09-2.14 km dreta 37 m
+  - 3.06-3.16 km esquerra 44 m
+  - 5.36-5.44 km esquerra 35 m
+  - 5.51-5.55 km esquerra 41 m
+  - 8.97-9.00 km esquerra 33 m
+  - 9.13-9.18 km esquerra 28 m
+  - 9.33-9.48 km esquerra 41 m (alt)
+  - 9.53-9.62 km esquerra 40 m
+  - 9.67-9.70 km esquerra 37 m
+  - 11.10-11.20 km esquerra 44 m
+  - 11.50-11.53 km esquerra 39 m
+- **Carretera dels Moros** (four, 5.7 km): 2 trams, 0.12 km (2%), ponts exclosos
+  - 0.33-0.40 km esquerra 41 m
+  - 3.50-3.54 km esquerra 39 m
+- **L'Embarcador** (four, 6.9 km): 1 trams, 0.07 km (1%)
+  - 3.65-3.72 km esquerra 16 m
