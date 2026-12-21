@@ -642,6 +642,7 @@ function createTerrain(){
   leafShadow=s
  }
 
+ let clearings=[]
  function grove(a,b){
   const key=keyFor(a,b)
   if(forestCells.has(key))return forestCells.get(key)
@@ -654,6 +655,7 @@ function createTerrain(){
    const meadow=green>=10&&data[m+1]-data[m+2]>16
    if(data[m+2]>data[m+1]+6||green<0&&!meadow&&data[m+1]-data[m+2]<38||grass&&r()>(meadow?(green>=16?.49:.168):.025))continue
    if(routeCells.has(keyFor(Math.floor(x*6),Math.floor(y*6))))continue
+   if(clearings.some(c=>Math.abs(c[0]-x)<.55&&Math.abs(c[1]-y)<.55&&Math.hypot(c[0]-x,c[1]-y)*unit<c[2]))continue
    const e=height(x,y)
    if(e<2||e>2270)continue
    const shrub=(grass&&r()<.49)||e>1980||r()<.104
@@ -665,7 +667,7 @@ function createTerrain(){
   forestCells.set(key,list);return list
  }
  function scenery(){
-  if(!texture?.data||!inv)return
+  if(!texture?.data||!inv){for(const j of sightJobs)j.draw();return}
   const close=1/(inv*cos),spread=Math.min(660,Math.max(295,close*5.36))
   const X=Math.floor(origin[0]),Y=Math.floor(origin[1]),radius=Math.ceil(spread/unit)+1
   const trees=[]
@@ -686,14 +688,18 @@ function createTerrain(){
   trees.sort((a,b)=>b[5]-a[5])
   ink.save()
   const cut=Math.max(0,trees.length-Math.min(perf.trees,gpu||mode==='paused'?1580:1040))
+  let job=0
   for(let j=cut;j<trees.length;j++){
-   const [x,y,s,o,k]=trees[j]
+   const [x,y,s,o,k,dep]=trees[j]
+   while(job<sightJobs.length&&sightJobs[job].depth>dep){ink.globalAlpha=1;sightJobs[job++].draw()}
    ink.globalAlpha=o
    if(s>18){
     ink.drawImage(shadeTree(),x-.49*s,y-.148*s,1.415*s,.37*s)
    }
    ink.drawImage(crown(k),x-s*.46,y-s*.96,s*.92,s*1.07)
   }
+  ink.globalAlpha=1
+  while(job<sightJobs.length)sightJobs[job++].draw()
   ink.restore()
  }
  // Draw nearby building footprints back to front, at estimated roof heights.
@@ -1030,7 +1036,7 @@ function createTerrain(){
   if(!trail)for(const [p,q] of sorted)for(const side of [-1,1]){
    const r=side*(half+1.03),k=p.k,index=p.i
    const a=spine[index],b=spine[q.i]
-   const rail=t=>t.bend*side<-.156||t.bank*side< -2.57
+   const rail=t=>t.bend*side<-.156||t.bank*side< -2.57||dropAt(t.m,side)>0
    const base=offset(p,r),next=offset(q,r)
    if(rail(a)&&rail(b)&&a.bank*side<1.38){
     const dark=side*sunward>0
@@ -1060,6 +1066,22 @@ function createTerrain(){
     lines(offset(p,r,1.69),offset(p,r,1.62),side>0?'#ffbf35':'#fffee6',.239*k)
    }
   }
+  // Barranc: vorada vermella i blanca al costat de la caiguda, i una franja vermella cap al buit.
+  if(routeDrops().length)for(const [p,q] of sorted)for(const side of [-1,1]){
+   const lvl=dropAt(p.m,side)
+   if(!lvl||!dropAt(q.m,side))continue
+   const e=side*(half+(trail?.45:1.62)),k=p.k,band=side*(lvl>1?2.6:1.8)
+   const g=[offset(p,e),offset(q,e),offset(q,e+band),offset(p,e+band)]
+   const fill=ink.createLinearGradient(g[0][0],g[0][1],g[3][0],g[3][1])
+   fill.addColorStop(0,lvl>1?'#ff2d2d5e':'#ff6a2d48');fill.addColorStop(1,'#ff2d2d00')
+   facet(...g,fill)
+   const inner=e-side*.42
+   facet(offset(p,inner,.12),offset(q,inner,.12),offset(q,e,.12),offset(p,e,.12),(p.i>>1)%2?'#f6f3ea':'#e0262b')
+   if(p.i%4===0&&k>1.05){
+    lines(offset(p,e),offset(p,e,1.05),'#1d232b',Math.max(1.2,k*.3))
+    lines(offset(p,e,.55),offset(p,e,1.0),lvl>1?'#ff3030':'#ff7a30',Math.max(1,k*.24))
+   }
+  }
   for(const line of sections)for(const {x,y,dx,dy,k,m,i} of line){
    if(i%14||m<visual+15||m>a.len-9||k<1.6||Math.abs(m-(a.c[index]?.m??a.len))<8)continue
    const b=spine[i+1];if(!b)continue
@@ -1070,6 +1092,209 @@ function createTerrain(){
   }
   ink.restore()
  }
+
+ // ---- Llocs singulars i barrancs de cada tram (landmarks.js, ravines.js) ----
+ let dropsFor=null,drops=[],sightsFor=null,sightList=[],chipText='',chipSeen=-1,labelFont='',sightJobs=[],sightTags=[]
+ function routeDrops(){
+  if(dropsFor===a)return drops
+  dropsFor=a;chipSeen=-1;chipText=''
+  const list=r&&r.ref!=='GPX'&&(typeof ravines!=='undefined'&&ravines[r.name])||[]
+  drops=list.map(q=>rev?{s:-q.s,a:(1-q.b)*a.len,b:(1-q.a)*a.len,k:q.k,d:q.d}:{s:q.s,a:q.a*a.len,b:q.b*a.len,k:q.k,d:q.d}).sort((p,q)=>p.a-q.a)
+  return drops
+ }
+ function dropAt(m,side){
+  let k=0
+  for(const q of routeDrops()){if(q.a>m+3)break;if(q.s===side&&m>=q.a-3&&m<=q.b+3&&q.k>k)k=q.k}
+  return k
+ }
+ function routeSights(){
+  if(sightsFor===a)return sightList
+  sightsFor=a
+  const list=r&&r.ref!=='GPX'&&(typeof landmarks!=='undefined'&&landmarks[r.name])||[]
+  sightList=list.map(q=>{const [x,y]=xy([q.lat,q.lon]);return {...q,x,y}})
+  clearings=sightList.filter(q=>!['peak','pass','viewpoint','lake','waterfall'].includes(q.t)).map(q=>[q.x,q.y,q.t==='castle'||q.t==='sanctuary'?34:22])
+  forestCells.clear()
+  return sightList
+ }
+ const sightStyle={church:['#f2c66d','cross'],chapel:['#f2c66d','cross'],sanctuary:['#f2c66d','cross'],castle:['#e0a77e','tower'],ruins:['#c9a98d','tower'],
+  monument:['#d8d2c4','obelisk'],peak:['#a7dcb1','peak'],pass:['#a7dcb1','pass'],viewpoint:['#ffd137','eye'],hut:['#ff9a6b','hut'],waterfall:['#86ccff','drop'],lake:['#86ccff','drop']}
+ const sightName={church:'Església',chapel:'Ermita',sanctuary:'Santuari',castle:'Castell',ruins:'Restes',monument:'Monument',peak:'Cim',pass:'Coll',viewpoint:'Mirador',hut:'Refugi',waterfall:'Cascada',lake:'Llac'}
+ function glyph(g,kind,x,y,r){
+  g.beginPath()
+  if(kind==='cross'){g.moveTo(x,y-r);g.lineTo(x,y+r);g.moveTo(x-r*.62,y-r*.32);g.lineTo(x+r*.62,y-r*.32)}
+  else if(kind==='tower'){g.moveTo(x-r*.7,y+r);g.lineTo(x-r*.7,y-r*.7);g.lineTo(x-r*.35,y-r*.7);g.lineTo(x-r*.35,y-r*.3);g.lineTo(x,y-r*.3);g.lineTo(x,y-r*.7);g.lineTo(x+r*.35,y-r*.7);g.lineTo(x+r*.35,y-r*.3);g.lineTo(x+r*.7,y-r*.3);g.lineTo(x+r*.7,y+r)}
+  else if(kind==='obelisk'){g.moveTo(x-r*.35,y+r);g.lineTo(x-r*.2,y-r*.55);g.lineTo(x,y-r);g.lineTo(x+r*.2,y-r*.55);g.lineTo(x+r*.35,y+r)}
+  else if(kind==='peak'){g.moveTo(x-r,y+r*.7);g.lineTo(x,y-r*.8);g.lineTo(x+r,y+r*.7);g.closePath()}
+  else if(kind==='pass'){g.moveTo(x-r,y+r*.7);g.lineTo(x-r*.45,y-r*.7);g.lineTo(x,y);g.lineTo(x+r*.45,y-r*.7);g.lineTo(x+r,y+r*.7)}
+  else if(kind==='eye'){g.ellipse(x,y,r,r*.55,0,0,6.29);g.moveTo(x+r*.3,y);g.arc(x,y,r*.3,0,6.29)}
+  else if(kind==='hut'){g.moveTo(x-r*.8,y+r*.8);g.lineTo(x-r*.8,y-r*.1);g.lineTo(x,y-r*.85);g.lineTo(x+r*.8,y-r*.1);g.lineTo(x+r*.8,y+r*.8);g.closePath()}
+  else {g.moveTo(x,y-r);g.bezierCurveTo(x+r*.9,y,x+r*.6,y+r*.9,x,y+r*.9);g.bezierCurveTo(x-r*.6,y+r*.9,x-r*.9,y,x,y-r)}
+  g.stroke()
+ }
+ function tag(g,x,y,q,alpha,big){
+  const [color,kind]=sightStyle[q.t]||sightStyle.monument
+  labelFont||=getComputedStyle(document.body).fontFamily||'system-ui'
+  const text=q.n+(q.e&&(q.t==='peak'||q.t==='pass')?' · '+q.e+' m':'')
+  g.save();g.globalAlpha=alpha;g.font=(big?'600 12.5px ':'600 11px ')+labelFont
+  const tw=Math.min(g.measureText(text).width,big?220:170),H=big?24:20,W=tw+H+8
+  const left=Math.max(4,Math.min(w-W-(y<h*.75?66:4),x-W/2)),top=y-H
+  g.fillStyle='#0d1219d9';g.beginPath();g.roundRect(left,top,W,H,H/2);g.fill()
+  g.strokeStyle=color+'99';g.lineWidth=1;g.stroke()
+  g.strokeStyle=color;g.lineWidth=1.6;g.lineJoin=g.lineCap='round';glyph(g,kind,left+H/2+1,top+H/2,H*.27)
+  g.fillStyle='#f4f1e8';g.textBaseline='middle';g.fillText(text,left+H+2,top+H/2+.5,tw)
+  if(y<h){g.strokeStyle='#0d1219aa';g.lineWidth=1;g.beginPath();g.moveTo(x,top+H);g.lineTo(x,y+6);g.stroke()}
+  g.restore()
+ }
+ // Models in metres: footprint rings around the landmark, oriented east-west.
+ function shapes(t){
+  const box=(x0,y0,x1,y1,z0,z1,c,roof)=>({ring:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z0,z1,c,roof})
+  const oct=(cx,cy,R,z0,z1,c,roof)=>({ring:Array.from({length:8},(_,i)=>[cx+R*Math.cos(i*.785+.39),cy+R*Math.sin(i*.785+.39)]),z0,z1,c,roof})
+  const stone='#dccdb0',ochre='#e2c597',roof='#b0603f'
+  if(t==='church')return [box(-11,-5,9,5,0,9,stone,['gable',4.5,roof]),box(-16,-3,-11,3,0,7,stone,['gable',3,roof]),box(9,-3.2,15.4,3.2,0,23,ochre,['pyramid',5,roof])]
+  if(t==='sanctuary')return [box(-16,-7,12,7,0,12,stone,['gable',5.5,roof]),box(12,-4,20,4,0,30,ochre,['pyramid',6,roof]),box(-14,7,6,19,0,10,'#d9ccb0',['gable',4,roof])]
+  if(t==='chapel')return [box(-6,-3.5,6,3.5,0,6,'#ded3bb',['gable',3,roof]),box(5.4,-2.4,6.4,2.4,0,10.5,'#ded3bb',['flat'])]
+  if(t==='castle')return [box(-14,-14,14,-11,0,9,stone,['crenel']),box(-14,11,14,14,0,9,stone,['crenel']),box(-14,-11,-11,11,0,9,stone,['crenel']),box(11,-11,14,11,0,9,stone,['crenel']),oct(0,0,6.5,0,22,ochre,['crenel']),oct(13,13,3.6,0,13,stone,['crenel']),oct(-13,-13,3.6,0,13,stone,['crenel'])]
+  if(t==='ruins')return [box(-8,-6,8,-4.5,0,4.5,'#b7a588',['flat']),box(-8,-4.5,-6.5,5,0,6.5,'#b7a588',['flat']),box(3,3.5,8,5,0,3,'#b7a588',['flat'])]
+  if(t==='hut')return [box(-5,-3.5,5,3.5,0,3.2,'#cfc6b3',['gable',2.6,'#c0392b'])]
+  if(t==='peak')return [box(-1.6,-1.6,1.6,1.6,0,1.6,'#9a9488',['flat']),box(-.18,-.18,.18,.18,1.6,6.2,'#3b3f45',['flat']),box(-1.3,-.15,1.3,.15,4.6,5,'#3b3f45',['flat'])]
+  if(t==='pass'||t==='viewpoint')return [box(-.12,-.12,.12,.12,0,2.4,'#4a4f57',['flat']),box(-1.1,-.06,1.1,.06,2.1,2.9,t==='pass'?'#f4f1e8':'#ffd137',['flat'])]
+  return []
+ }
+ function sights(){
+  sightJobs=[];sightTags=[]
+  const list=routeSights()
+  if(!list.length||!driving)return
+  const car=roadPose(visual).p,eye=car[2]+38,shown=[]
+  const sun=[-.62,.48,.62]
+  for(const q of list){
+   const dx=(q.x-car[0])*unit,dy=(q.y-car[1])*unit,dist=Math.hypot(dx,dy)
+   if(dist>(q.t==='peak'||q.t==='lake'?4200:2600))continue
+   const e=height(q.x,q.y),[u,v,d]=project([q.x,q.y,e])
+   if(d<.3||u<-200||u>w+200||v< -120||v>h+120)continue
+   // Hidden behind a ridge between the car and the landmark?
+   let hidden=false
+   for(let i=1;i<14&&!hidden;i++){
+    const f=i/14,x=car[0]+(q.x-car[0])*f,y=car[1]+(q.y-car[1])*f
+    if(height(x,y)>eye+(e+12-eye)*f+3)hidden=true
+   }
+   if(hidden)continue
+   q.e??=null
+   const parts=dist<1800?shapes(q.t):[],faces=[]
+   for(const part of parts){
+    const ring=part.ring.map(([mx,my])=>[q.x+mx/unit,q.y-my/unit])
+    const base=ring.map(([x,y])=>project([x,y,e-2+part.z0]))
+    const top=ring.map(([x,y])=>project([x,y,e+part.z1]))
+    if(base.some(p=>p[2]<.2))continue
+    const col=hex(part.c)
+    for(let i=0;i<ring.length;i++){
+     const j=(i+1)%ring.length,A=base[i],B=base[j]
+     if((B[0]-A[0])*(top[i][1]-A[1])-(B[1]-A[1])*(top[i][0]-A[0])>0)continue
+     const ex=part.ring[j][0]-part.ring[i][0],ey=part.ring[j][1]-part.ring[i][1],l=Math.hypot(ex,ey)||1
+     const lit=.52+.5*Math.max(0,(ey*sun[0]-ex*sun[1])/l)
+     faces.push([(A[2]+B[2])/2,[A,B,top[j],top[i]],tint(col,lit)])
+    }
+    const [kind,rise,rc]=part.roof
+    const cx=part.ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=part.ring.reduce((s,p)=>s+p[1],0)/ring.length
+    if(kind==='pyramid'){
+     const apex=project([q.x+cx/unit,q.y-cy/unit,e+part.z1+rise])
+     for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length;faces.push([(top[i][2]+top[j][2])/2-.001,[top[i],top[j],apex],tint(hex(rc),.62+.38*((i%2)?.3:1))])}
+    }else if(kind==='gable'){
+     const [p0,p1,p2,p3]=part.ring,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
+     const long=Math.abs(p1[0]-p0[0])>=Math.abs(p2[1]-p1[1])
+     const r1=long?mid(p0,p3):mid(p0,p1),r2=long?mid(p1,p2):mid(p3,p2)
+     const R=[r1,r2].map(([mx,my])=>project([q.x+mx/unit,q.y-my/unit,e+part.z1+rise]))
+     const T=top
+     const slopes=long?[[T[0],T[1],R[1],R[0]],[T[3],T[2],R[1],R[0]]]:[[T[0],T[3],R[1],R[0]],[T[1],T[2],R[1],R[0]]]
+     slopes.forEach((f,i)=>faces.push([(f[0][2]+f[1][2])/2-.002,f,tint(hex(rc),i?.62:.95)]))
+    }else{
+     faces.push([Math.min(...top.map(p=>p[2]))-.003,top,tint(col,.9)])
+     if(kind==='crenel'&&dist<900)for(let i=0;i<ring.length;i++){
+      const t1=top[i],t2=top[(i+1)%ring.length],k=scale/Math.max(.2,t1[2])
+      for(let s=.15;s<.95;s+=.3)faces.push([t1[2]-.004,[[t1[0]+(t2[0]-t1[0])*s,t1[1]+(t2[1]-t1[1])*s],[t1[0]+(t2[0]-t1[0])*(s+.15),t1[1]+(t2[1]-t1[1])*(s+.15)],[t1[0]+(t2[0]-t1[0])*(s+.15),t1[1]+(t2[1]-t1[1])*(s+.15)-k*1.1],[t1[0]+(t2[0]-t1[0])*s,t1[1]+(t2[1]-t1[1])*s-k*1.1]],tint(col,.8)])
+     }
+    }
+   }
+   faces.sort((p,q)=>q[0]-p[0])
+   const fade=Math.max(.15,Math.min(1,(2600-dist)/900))
+   const depth=-(S*(q.x-origin[0])+C*(q.y-origin[1]))*unit
+   if(parts.length)sightJobs.push({depth,draw(){
+    ink.save();ink.globalAlpha=fade
+    const k=scale/d;ink.fillStyle='#06121c38';ink.beginPath();ink.ellipse(u+k*3,v+k*1.2,k*17,k*6,0,0,6.29);ink.fill()
+    for(const [,pts,c] of faces){ink.beginPath();for(const p of pts)ink.lineTo(p[0],p[1]);ink.closePath();ink.fillStyle=c;ink.fill();ink.strokeStyle='#2b241c30';ink.lineWidth=.6;ink.stroke()}
+    ink.restore()
+   }})
+   const crest=parts.length?Math.max(...parts.map(p=>p.z1+(p.roof[1]>0?p.roof[1]:0))):0
+   const [lx,ly]=project([q.x,q.y,e+crest+4])
+   shown.push({q,x:lx,y:ly-6,dist,fade})
+  }
+  shown.sort((p,q)=>p.dist-q.dist)
+  sightJobs.sort((p,q)=>q.depth-p.depth)
+  sightTags=shown.slice(0,small()?2:3)
+ }
+ function sightLabels(){
+  const placed=[]
+  for(const s of sightTags){
+   if(placed.some(p=>Math.abs(p[0]-s.x)<150&&Math.abs(p[1]-s.y)<26))continue
+   placed.push([s.x,s.y]);tag(ink,s.x,Math.max(30,s.y),s.q,Math.min(1,s.fade*1.15),s.dist<900)
+  }
+ }
+ const hexCache=new Map()
+ function hex(c){
+  if(!hexCache.has(c))hexCache.set(c,[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+  return hexCache.get(c)
+ }
+ const tint=(c,k)=>'rgb('+c.map(v=>Math.min(255,Math.round(v*k))).join(',')+')'
+ // Overview (not driving): landmarks as pins, ravines as red edges beside the route.
+ function previewMarks(){
+  const list=routeDrops()
+  if(list.length){
+   ink.save();ink.lineCap='butt'
+   for(const q of list){
+    const pts=[]
+    for(let m=q.a;m<=q.b+.1;m+=Math.max(6,(q.b-q.a)/40))pts.push(screen(point(a.at(Math.min(m,q.b)))))
+    if(pts.length<2)continue
+    ink.beginPath()
+    for(let i=0;i<pts.length;i++){
+     const p=pts[i],n=pts[Math.min(pts.length-1,i+1)],b=pts[Math.max(0,i-1)]
+     let dx=n[0]-b[0],dy=n[1]-b[1],l=Math.hypot(dx,dy)||1
+     ink.lineTo(p[0]-dy/l*7*q.s,p[1]+dx/l*7*q.s)
+    }
+    ink.strokeStyle=q.k>1?'#ff3b30':'#ff8a3d';ink.lineWidth=q.k>1?3.4:2.6;ink.stroke()
+   }
+   ink.restore()
+  }
+  const sightsNow=routeSights()
+  const placed=[]
+  for(const q of sightsNow){
+   const [x,y,d]=project([q.x,q.y,height(q.x,q.y)])
+   if(d<.2||x<0||x>w||y<0||y>h)continue
+   const [color]=sightStyle[q.t]||sightStyle.monument
+   ink.fillStyle='#0d1219';ink.beginPath();ink.arc(x,y,4.6,0,6.29);ink.fill()
+   ink.fillStyle=color;ink.beginPath();ink.arc(x,y,3,0,6.29);ink.fill()
+   if(placed.some(p=>Math.abs(p[0]-x)<140&&Math.abs(p[1]-y)<24)||placed.length>=6)continue
+   placed.push([x,y]);tag(ink,x,y-6,q,.92,false)
+  }
+ }
+ function hazardChip(){
+  const el=$('hazard');if(!el)return
+  let text='',level=0,idx=-1
+  if(driving&&(mode==='play'||mode==='paused'||mode==='gps')){
+   const list=routeDrops()
+   for(let i=0;i<list.length;i++){
+    const q=list[i]
+    if(q.b<visual)continue
+    if(q.a-visual>160)break
+    const side=q.s>0?'a la dreta':'a l’esquerra'
+    text=(q.k>1?'Barranc ':'Desnivell ')+side+' · '+q.d+' m'+(q.a>visual+8?' · en '+Math.round((q.a-visual)/10)*10+' m':'')
+    level=q.k;idx=i;break
+   }
+  }
+  if(text!==chipText){
+   chipText=text;el.hidden=!text;el.dataset.level=level
+   if(text)el.querySelector('span').textContent=text
+  }
+  if(idx>=0&&idx!==chipSeen){chipSeen=idx;if(mode==='gps'&&level>1)try{navigator.vibrate?.([90,60,90])}catch{}}
+ }
  function paintPath(){
   ink.clearRect(0,0,w,h)
   const weight=small()?4.8:6.4
@@ -1079,10 +1304,11 @@ function createTerrain(){
    for(let [color,t] of [['#0c1826b0',weight+6],['#151a21',weight+3],[accent(),weight]]){
     ink.strokeStyle=color;ink.lineWidth=t;ink.stroke()
    }
+   previewMarks();hazardChip()
    return
   }
   // Render samples are independent of timing and GPS matching.
-  scenery();if(!perf.saver){houses();verges()}paintRoad()
+  sights();scenery();if(!perf.saver)houses();if(!perf.saver)verges();paintRoad();sightLabels();hazardChip()
   const y=Math.max(0,horizon-.116)
   const mist=ink.createLinearGradient(0,h*y,0,h*(y+.302))
   mist.addColorStop(0,'#fff2dc00');mist.addColorStop(.32,'#ffecce36');mist.addColorStop(.61,'#bfdded15');mist.addColorStop(1,'#cfecff00')
@@ -1210,6 +1436,7 @@ function createTerrain(){
   for(let i=0;i<=4;i++){let p=5+i*(W-10)/4;f.beginPath();f.moveTo(p,0);f.lineTo(p,B);f.stroke()}
   f.setLineDash([]);f.beginPath();profile.forEach((v,i)=>f.lineTo(5+(W-10)*i/300,y(v)))
   f.strokeStyle=accent();f.lineWidth=1.8;f.stroke();f.lineTo(W-5,B);f.lineTo(5,B);f.fillStyle=grad;f.fill()
+  for(const q of routeDrops()){f.fillStyle=q.k>1?'#ff3b30':'#ff8a3d';f.fillRect(5+(W-10)*q.a/a.len,B-3,Math.max(2,(W-10)*(q.b-q.a)/a.len),3)}
   if(mode!=='gps'||lastFix?.ok){
    if(pos>0){
     f.fillStyle='#11151bc2';f.fillRect(0,0,x,B)

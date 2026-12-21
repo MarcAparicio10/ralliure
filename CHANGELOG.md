@@ -3,6 +3,11 @@
 Numeració com als jocs en desenvolupament: **0.MENOR.PEDAÇ**.
 El 0 vol dir que encara no és la versió final (la 1.0). El número del mig puja amb cada bloc de novetats; l'últim, amb correccions.
 
+## v0.7.0
+- Cada tram té els seus llocs únics, trets d'OpenStreetMap: esglésies, ermites, santuaris, castells, refugis, cims, colls i miradors. Surten al 3D al seu lloc real, amb maqueta i nom, i també a la vista general.
+- Barrancs: amb el relleu LiDAR de 5 m de l'IGN es detecten les caigudes fortes al costat de la carretera (≥ 12 m; perill alt ≥ 30 m). Es marquen al 3D amb vorada vermella i blanca, al perfil i a la vista general. A dalt surt un avís («Barranc a la dreta · 48 m») i amb GPS el mòbil vibra als de perill alt. Els ponts no compten.
+- Cada tram comença amb els gràfics al màxim i a la freqüència de la pantalla (fins a 120 Hz). El mode bateria ja no s'activa sol: només si l'usuari el tria.
+
 ## v0.6.0
 - Relleu 3D a la targeta de tots els tramos nous, com els originals.
 - Terreny 3D: roca nua als pendents forts, neu als cims segons l'època de l'any i vores suavitzades (antialiàsing).

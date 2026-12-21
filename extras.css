@@ -64,3 +64,14 @@ body[data-mode=preview] #roadBoard{display:none}
 @media(max-width:520px){.gBar:has(#leave:not([hidden])) #installApp2 span{display:none}.gBar:has(#leave:not([hidden])) #installApp2{width:40px;padding:0;justify-content:center}}
 .scenery:has(svg[viewBox="0 0 58 58"]){background:radial-gradient(120% 90% at 25% 15%,#2f363c 0,#1a1f23 55%,#121518 100%),repeating-radial-gradient(circle at 70% 60%,#ffffff08 0 1px,transparent 1px 14px)}
 .scenery svg[viewBox="0 0 58 58"]{inset:6% 0;height:88%}
+
+/* Avís de barranc al costat del tram */
+#hazard{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 11px;border-radius:999px;background:#2a0f0fe8;border:1px solid #ff8a3d88;color:#ffe9dc;font-weight:700;font-size:13px;letter-spacing:.01em;box-shadow:0 6px 18px #0005;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px)}
+#hazard[hidden]{display:none}
+#hazard svg{width:18px;height:18px;flex:none;color:#ff8a3d}
+#hazard span{overflow:hidden;text-overflow:ellipsis}
+#hazard[data-level="2"]{background:#4a0b0bf0;border-color:#ff3b30;color:#fff}
+#hazard[data-level="2"] svg{color:#ff4b40;animation:hazardPulse 1.2s ease-in-out infinite}
+@keyframes hazardPulse{50%{opacity:.45}}
+@media (max-width:760px){#hazard{top:100px;font-size:12px;padding:7px 12px 7px 9px}}
+@media (prefers-reduced-motion:reduce){#hazard svg{animation:none!important}}

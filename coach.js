@@ -62,7 +62,7 @@ function renderCoach(v){
  if(el.hidden)return
  el.disabled=gps
  const text=rideMode==='rally'?'Guia de l’especial':gps?advice(index).voice:rideMode==='moto'?'Traçada en moto':rideMode==='four'?'Pas del 4×4':'Lectura de la pista'
- el.innerHTML=icon(symbols[rideMode])+'<span>'+text+'</span>'+(gps?'':icon(symbols.arrow))
+ el.innerHTML=icon(symbols[rideMode]||symbols.road)+'<span>'+text+'</span>'+(gps?'':icon(symbols.arrow))
 }
 function coachPage(i){
  if(!a.c[i]||mode==='gps')return

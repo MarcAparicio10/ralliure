@@ -1,4 +1,4 @@
-const APP_VERSION = 'v0.6.0'
+const APP_VERSION = 'v0.7.0'
 // V28 · Enllaços directes a cada tram, comparteix, GPX desats i exportables,
 // app instal·lable i mode sense cobertura. Va després d'app.js i embolcalla
 // select, enterRoute i routeCard sense canviar-ne el comportament.
@@ -49,6 +49,7 @@ function applyHash() {
 const baseSelect = select
 select = function (route, reverse = false) {
  perf.fresh()
+ const hz = $('hazard'); if (hz) hz.hidden = true
  baseSelect(route, reverse)
  syncHash()
 }
